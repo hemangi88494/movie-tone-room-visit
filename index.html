@@ -319,6 +319,52 @@
       gap: 5px;
     }
 
+    /* LIVE CAMERA VIEWFINDER OVERLAY (When viewing through Cam 1 / 2 / 3) */
+    .cam-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+    }
+    .cam-hud.active { display: block; }
+    .cam-hud-frame {
+      position: absolute;
+      inset: 66px 24px 86px 24px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+    }
+    .cam-hud-badge {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cam-hud-off {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 10, 12, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      color: #A1A1AA;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .cam-hud-off.shown { display: flex; }
+
     /* MOVE-FURNITURE FLOATING BAR */
     .move-bar {
       position: fixed;
@@ -409,6 +455,20 @@
     </div>
   </div>
 
+  <!-- LIVE CAMERA VIEWFINDER HUD (Shows in Cam 1 / Cam 2 / Cam 3 POV) -->
+  <div class="cam-hud" id="cam-hud">
+    <div class="cam-hud-frame">
+      <div class="cam-hud-badge" id="cam-hud-badge">
+        <span class="live-dot" id="cam-hud-dot"></span>
+        <span id="cam-hud-text">CAM 1 · 16mm · 4K 25p · 1/50s · 4300K</span>
+      </div>
+      <div class="cam-hud-off" id="cam-hud-off">
+        <div style="font-size:18px;color:#EF4444;">CAMERA POWERED OFF</div>
+        <div style="font-size:11px;font-weight:500;">Turn it ON from Customize Room → Camera Power Panel</div>
+      </div>
+    </div>
+  </div>
+
   <!-- FLOATING MOVE-EVERYTHING BAR -->
   <div class="move-bar" id="move-bar">
     <span id="move-label">Drag any item in 3D or pick:</span>
@@ -425,6 +485,70 @@
     <div class="cd-head">
       <h3>Customize Your Studio Live</h3>
       <button class="btn" id="btn-close-drawer" style="padding:3px 8px;font-size:11px;">Close</button>
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Camera Power (ON / OFF &amp; Tally)</div>
+      <div class="swatch-row">
+        <button class="swatch-btn active" id="cam-pwr-1"><span class="sw-dot" style="background:#EF4444"></span>Cam 1 ON</button>
+        <button class="swatch-btn active" id="cam-pwr-2"><span class="sw-dot" style="background:#EF4444"></span>Cam 2 ON</button>
+        <button class="swatch-btn active" id="cam-pwr-3"><span class="sw-dot" style="background:#EF4444"></span>Cam 3 ON</button>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch-btn active" id="cam-rec-master" style="flex:1;justify-content:center;">● REC Tally: ON AIR</button>
+        <button class="swatch-btn" id="cam-all-toggle" style="justify-content:center;">All Off</button>
+      </div>
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Real-World Studio Lighting Desk</div>
+      <div class="swatch-row">
+        <button class="swatch-btn active" data-lpreset="cinema">4300K Cinema</button>
+        <button class="swatch-btn" data-lpreset="work">Work Lights</button>
+        <button class="swatch-btn" data-lpreset="moody">Moody 2700K</button>
+        <button class="swatch-btn" data-lpreset="blackout">All Off</button>
+      </div>
+
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <span>COB Softbox Key</span>
+        <span style="display:flex;align-items:center;gap:6px;">
+          <span id="val-key-dim">100%</span>
+          <button class="swatch-btn active" id="pwr-key" style="padding:2px 6px;font-size:9.5px;">ON</button>
+        </span>
+      </div>
+      <input class="cd-range" id="range-key-dim" type="range" min="0" max="100" step="5" value="100" />
+
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
+        <span>Key Color Temp (Kelvin)</span><strong id="val-kelvin" style="color:#B45309;">4300K Cinema</strong>
+      </div>
+      <input class="cd-range" id="range-kelvin" type="range" min="2700" max="6500" step="100" value="4300" />
+
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+        <span>6×4 Hero Board Neon</span>
+        <span style="display:flex;align-items:center;gap:6px;">
+          <span id="val-board-dim">100%</span>
+          <button class="swatch-btn active" id="pwr-board" style="padding:2px 6px;font-size:9.5px;">ON</button>
+        </span>
+      </div>
+      <input class="cd-range" id="range-board-dim" type="range" min="0" max="100" step="5" value="100" />
+
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+        <span>Corner Tripod Lamp</span>
+        <span style="display:flex;align-items:center;gap:6px;">
+          <span id="val-lamp-dim">100%</span>
+          <button class="swatch-btn active" id="pwr-lamp" style="padding:2px 6px;font-size:9.5px;">ON</button>
+        </span>
+      </div>
+      <input class="cd-range" id="range-lamp-dim" type="range" min="0" max="100" step="5" value="100" />
+
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+        <span>Ceiling Office Lights (6500K)</span>
+        <span style="display:flex;align-items:center;gap:6px;">
+          <span id="val-work-dim">0%</span>
+          <button class="swatch-btn" id="pwr-work" style="padding:2px 6px;font-size:9.5px;">OFF</button>
+        </span>
+      </div>
+      <input class="cd-range" id="range-work-dim" type="range" min="0" max="100" step="5" value="0" />
     </div>
 
     <div class="cd-group">
@@ -465,18 +589,6 @@
         <span>Window Blackout Blind</span><span id="val-blind">0% Open</span>
       </div>
       <input class="cd-range" id="range-blind" type="range" min="0" max="100" step="5" value="0" />
-    </div>
-
-    <div class="cd-group">
-      <div class="cd-label">Studio Light Dimmers (Real Lighting Test)</div>
-      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
-        <span>4300K COB Softbox</span><span id="val-key-dim">100%</span>
-      </div>
-      <input class="cd-range" id="range-key-dim" type="range" min="0" max="100" step="5" value="100" />
-      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
-        <span>Corner Tripod Lamp</span><span id="val-lamp-dim">100%</span>
-      </div>
-      <input class="cd-range" id="range-lamp-dim" type="range" min="0" max="100" step="5" value="100" />
     </div>
 
     <div class="cd-group">
@@ -1807,11 +1919,12 @@
         document.getElementById('val-fov').textContent = `${nextFov}°`;
       }
 
-      // If looking through Cam 1, Cam 2, or Cam 3, dynamically use that tripod's current moved position!
+      // If looking through Cam 1, Cam 2, or Cam 3, show live viewfinder HUD & use tripod's current position!
       let targetPos = [...s.pos];
       if (key === 'cam1') targetPos = [cam1.position.x + 0.5, cam1.position.y + 3.85, cam1.position.z - 0.1];
       if (key === 'cam2') targetPos = [cam2.position.x + 0.6, cam2.position.y + 3.85, cam2.position.z + 0.3];
       if (key === 'cam3') targetPos = [cam3.position.x - 0.6, cam3.position.y + 3.85, cam3.position.z + 0.4];
+      if (typeof updateCameraHUD === 'function') updateCameraHUD();
 
       if (instant) {
         camera.position.set(...targetPos);
@@ -2085,18 +2198,167 @@
       updateCurtainPositions();
     updateSunlight();
     });
-    document.getElementById('range-key-dim').addEventListener('input', (e) => {
-      const pct = parseInt(e.target.value, 10);
-      keyLight.intensity = 38 * (pct / 100);
-      sbFace.visible = pct > 0;
-      document.getElementById('val-key-dim').textContent = `${pct}%`;
+    // =========================================================================
+    // REAL-WORLD CAMERA POWER (ON/OFF + TALLY LEDs) & FULL STUDIO LIGHTING DESK
+    // =========================================================================
+    const camState = { cam1: true, cam2: true, cam3: true, recMaster: true };
+
+    // Add glowing Red/Green Tally LED domes on top of Cam 1, Cam 2, Cam 3!
+    const tallyMats = {
+      cam1: new THREE.MeshBasicMaterial({ color: 0xEF4444 }),
+      cam2: new THREE.MeshBasicMaterial({ color: 0xEF4444 }),
+      cam3: new THREE.MeshBasicMaterial({ color: 0xEF4444 })
+    };
+    [['cam1', cam1], ['cam2', cam2], ['cam3', cam3]].forEach(([cid, cgrp]) => {
+      const led = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 14), tallyMats[cid]);
+      led.position.set(0, 4.55, 0);
+      led.name = 'TallyLED';
+      cgrp.add(led);
     });
-    document.getElementById('range-lamp-dim').addEventListener('input', (e) => {
-      const pct = parseInt(e.target.value, 10);
-      lampLight.intensity = 12 * (pct / 100);
-      lampBulb.visible = pct > 0;
-      document.getElementById('val-lamp-dim').textContent = `${pct}%`;
+
+    function updateCameraHUD() {
+      const hud = document.getElementById('cam-hud');
+      const offOverlay = document.getElementById('cam-hud-off');
+      const dot = document.getElementById('cam-hud-dot');
+      const txt = document.getElementById('cam-hud-text');
+      const isCamView = currentStop === 'cam1' || currentStop === 'cam2' || currentStop === 'cam3';
+      hud.classList.toggle('active', isCamView);
+      if (!isCamView) return;
+      const isOn = camState[currentStop];
+      offOverlay.classList.toggle('shown', !isOn);
+      const lensName = currentStop === 'cam1' ? 'CAM 1 · 16mm Wide' : currentStop === 'cam2' ? 'CAM 2 · 30mm Tight' : 'CAM 3 · 30mm Tight';
+      const recStr = isOn ? (camState.recMaster ? 'REC ●' : 'STBY') : 'OFF';
+      dot.style.background = !isOn ? '#52525B' : camState.recMaster ? '#EF4444' : '#10B981';
+      dot.style.boxShadow = !isOn ? 'none' : camState.recMaster ? '0 0 8px #EF4444' : '0 0 8px #10B981';
+      txt.textContent = `${recStr}  |  ${lensName}  ·  4K 25p  ·  1/50s  ·  ${lightState.kelvin}K`;
+    }
+
+    function applyCameraPower() {
+      [['cam1', 'cam-pwr-1', 'Cam 1'], ['cam2', 'cam-pwr-2', 'Cam 2'], ['cam3', 'cam-pwr-3', 'Cam 3']].forEach(([cid, btnId, label]) => {
+        const on = camState[cid];
+        const btn = document.getElementById(btnId);
+        btn.classList.toggle('active', on);
+        btn.innerHTML = `<span class="sw-dot" style="background:${on ? (camState.recMaster ? '#EF4444' : '#10B981') : '#52525B'}"></span>${label} ${on ? 'ON' : 'OFF'}`;
+        tallyMats[cid].color.setHex(!on ? 0x27272A : camState.recMaster ? 0xEF4444 : 0x10B981);
+      });
+      const recBtn = document.getElementById('cam-rec-master');
+      recBtn.classList.toggle('active', camState.recMaster);
+      recBtn.textContent = camState.recMaster ? '● REC Tally: ON AIR' : '○ REC Tally: Standby';
+      const anyOn = camState.cam1 || camState.cam2 || camState.cam3;
+      document.getElementById('cam-all-toggle').textContent = anyOn ? 'All Off' : 'All On';
+      updateCameraHUD();
+    }
+
+    document.getElementById('cam-pwr-1').addEventListener('click', () => { camState.cam1 = !camState.cam1; applyCameraPower(); });
+    document.getElementById('cam-pwr-2').addEventListener('click', () => { camState.cam2 = !camState.cam2; applyCameraPower(); });
+    document.getElementById('cam-pwr-3').addEventListener('click', () => { camState.cam3 = !camState.cam3; applyCameraPower(); });
+    document.getElementById('cam-rec-master').addEventListener('click', () => { camState.recMaster = !camState.recMaster; applyCameraPower(); });
+    document.getElementById('cam-all-toggle').addEventListener('click', () => {
+      const next = !(camState.cam1 || camState.cam2 || camState.cam3);
+      camState.cam1 = camState.cam2 = camState.cam3 = next;
+      applyCameraPower();
     });
+
+    // Real-World Studio Lighting Desk State
+    const lightState = {
+      keyOn: true, keyDim: 100, kelvin: 4300,
+      boardOn: true, boardDim: 100,
+      lampOn: true, lampDim: 100,
+      workOn: false, workDim: 0
+    };
+
+    function kelvinToColor(k) {
+      // Smooth studio Kelvin curve: 2700K (Warm Amber) -> 4300K (Cinema Neutral-Warm) -> 6500K (Cool Daylight)
+      const warm = new THREE.Color(0xFFB46B);
+      const mid = new THREE.Color(0xFFF1DC);
+      const cool = new THREE.Color(0xDCEBFF);
+      if (k <= 4300) return warm.clone().lerp(mid, (k - 2700) / (4300 - 2700));
+      return mid.clone().lerp(cool, (k - 4300) / (6500 - 4300));
+    }
+
+    function applyAllStudioLights() {
+      // 1. Key COB Softbox
+      const kEff = lightState.keyOn ? (lightState.keyDim / 100) : 0;
+      const kCol = kelvinToColor(lightState.kelvin);
+      keyLight.color.copy(kCol);
+      keyLight.intensity = 38 * kEff;
+      sbFace.visible = kEff > 0.01;
+      sbFace.material.color.copy(kCol);
+      document.getElementById('val-key-dim').textContent = `${lightState.keyOn ? lightState.keyDim : 0}%`;
+      document.getElementById('range-key-dim').value = String(lightState.keyDim);
+      const pKey = document.getElementById('pwr-key');
+      pKey.textContent = lightState.keyOn ? 'ON' : 'OFF';
+      pKey.classList.toggle('active', lightState.keyOn);
+
+      const kLabel = lightState.kelvin <= 3200 ? 'Warm' : lightState.kelvin <= 4700 ? 'Cinema' : 'Daylight';
+      document.getElementById('val-kelvin').textContent = `${lightState.kelvin}K ${kLabel}`;
+      document.getElementById('range-kelvin').value = String(lightState.kelvin);
+
+      // 2. Hero Board Neon & Halo
+      const bEff = lightState.boardOn ? (lightState.boardDim / 100) : 0;
+      boardLight.intensity = 9 * bEff;
+      boardHalo.visible = bEff > 0.01;
+      heroBoardFaceMat.color.setScalar(0.18 + 0.82 * bEff);
+      document.getElementById('val-board-dim').textContent = `${lightState.boardOn ? lightState.boardDim : 0}%`;
+      document.getElementById('range-board-dim').value = String(lightState.boardDim);
+      const pBoard = document.getElementById('pwr-board');
+      pBoard.textContent = lightState.boardOn ? 'ON' : 'OFF';
+      pBoard.classList.toggle('active', lightState.boardOn);
+
+      // 3. Corner Brass Tripod Lamp
+      const lEff = lightState.lampOn ? (lightState.lampDim / 100) : 0;
+      lampLight.intensity = 12 * lEff;
+      lampBulb.visible = lEff > 0.01;
+      document.getElementById('val-lamp-dim').textContent = `${lightState.lampOn ? lightState.lampDim : 0}%`;
+      document.getElementById('range-lamp-dim').value = String(lightState.lampDim);
+      const pLamp = document.getElementById('pwr-lamp');
+      pLamp.textContent = lightState.lampOn ? 'ON' : 'OFF';
+      pLamp.classList.toggle('active', lightState.lampOn);
+
+      // 4. Overhead 2x2 Office Ceiling Work Lights
+      const wEff = lightState.workOn ? (lightState.workDim / 100) : 0;
+      workLight.intensity = 1.9 * wEff;
+      ambLight.intensity = 0.22 + 0.20 * kEff + 0.65 * wEff;
+      document.getElementById('val-work-dim').textContent = `${lightState.workOn ? lightState.workDim : 0}%`;
+      document.getElementById('range-work-dim').value = String(lightState.workDim);
+      const pWork = document.getElementById('pwr-work');
+      pWork.textContent = lightState.workOn ? 'ON' : 'OFF';
+      pWork.classList.toggle('active', lightState.workOn);
+
+      updateCameraHUD();
+    }
+
+    document.getElementById('pwr-key').addEventListener('click', () => { lightState.keyOn = !lightState.keyOn; applyAllStudioLights(); });
+    document.getElementById('range-key-dim').addEventListener('input', (e) => { lightState.keyDim = parseInt(e.target.value, 10); lightState.keyOn = lightState.keyDim > 0; applyAllStudioLights(); });
+    document.getElementById('range-kelvin').addEventListener('input', (e) => { lightState.kelvin = parseInt(e.target.value, 10); applyAllStudioLights(); });
+    document.getElementById('pwr-board').addEventListener('click', () => { lightState.boardOn = !lightState.boardOn; applyAllStudioLights(); });
+    document.getElementById('range-board-dim').addEventListener('input', (e) => { lightState.boardDim = parseInt(e.target.value, 10); lightState.boardOn = lightState.boardDim > 0; applyAllStudioLights(); });
+    document.getElementById('pwr-lamp').addEventListener('click', () => { lightState.lampOn = !lightState.lampOn; applyAllStudioLights(); });
+    document.getElementById('range-lamp-dim').addEventListener('input', (e) => { lightState.lampDim = parseInt(e.target.value, 10); lightState.lampOn = lightState.lampDim > 0; applyAllStudioLights(); });
+    document.getElementById('pwr-work').addEventListener('click', () => { lightState.workOn = !lightState.workOn; if (lightState.workOn && lightState.workDim === 0) lightState.workDim = 100; applyAllStudioLights(); });
+    document.getElementById('range-work-dim').addEventListener('input', (e) => { lightState.workDim = parseInt(e.target.value, 10); lightState.workOn = lightState.workDim > 0; applyAllStudioLights(); });
+
+    document.querySelectorAll('[data-lpreset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const p = b.dataset.lpreset;
+        document.querySelectorAll('[data-lpreset]').forEach((x) => x.classList.toggle('active', x === b));
+        if (p === 'cinema') {
+          Object.assign(lightState, { keyOn: true, keyDim: 100, kelvin: 4300, boardOn: true, boardDim: 100, lampOn: true, lampDim: 100, workOn: false, workDim: 0 });
+        } else if (p === 'work') {
+          Object.assign(lightState, { keyOn: false, keyDim: 0, kelvin: 5600, boardOn: true, boardDim: 60, lampOn: false, lampDim: 0, workOn: true, workDim: 100 });
+        } else if (p === 'moody') {
+          Object.assign(lightState, { keyOn: true, keyDim: 45, kelvin: 2900, boardOn: true, boardDim: 85, lampOn: true, lampDim: 100, workOn: false, workDim: 0 });
+          currentHour = 21; document.getElementById('range-time').value = '21'; updateSunlight();
+        } else if (p === 'blackout') {
+          Object.assign(lightState, { keyOn: false, keyDim: 0, boardOn: false, boardDim: 0, lampOn: false, lampDim: 0, workOn: false, workDim: 0 });
+          currentHour = 21; document.getElementById('range-time').value = '21'; updateSunlight();
+        }
+        applyAllStudioLights();
+      });
+    });
+
+    applyCameraPower();
+    applyAllStudioLights();
     updateCurtainPositions();
     updateSunlight();
 
@@ -2230,6 +2492,7 @@
         // Clear old procedural meshes inside targetGroup (optionally keeping mic boom arms on table)
         const toRemove = [];
         targetGroup.children.forEach((ch) => {
+          if (ch.name === 'TallyLED') return; // preserve live Red/Green Tally LED on cameras!
           if (keepMics && ch.isGroup) return; // keep mic boom arm sub-groups
           toRemove.push(ch);
         });
