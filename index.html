@@ -419,6 +419,295 @@
       .btn { font-size: 10.5px; padding: 5px 8px; }
       .sep { display: none; }
     }
+
+    /* === FEATURE 1: ATEM-STYLE LIVE MULTIVIEW HUD === */
+    #multiview {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      width: 432px;
+      height: 81px;
+      z-index: 15;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      background: transparent;
+    }
+    #multiview.hidden { display: none !important; }
+    .mv-pane {
+      position: relative;
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: flex-end;
+    }
+    .mv-pane:last-child { border-right: none; }
+    .mv-strip {
+      width: 100%;
+      padding: 2px 6px;
+      background: linear-gradient(180deg, rgba(9,9,11,0) 0%, rgba(9,9,11,0.82) 100%);
+      color: #F4F4F5;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mv-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #EF4444;
+      margin-right: 4px;
+      box-shadow: 0 0 6px #EF4444;
+    }
+    @media (max-width: 820px) {
+      #multiview { display: none !important; }
+    }
+
+    /* === FEATURE 2: GUEST COUNT SEGMENTED SWITCH === */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 4px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(24, 24, 27, 0.12);
+    }
+    .seg-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #52525B;
+      padding: 0 5px;
+      letter-spacing: 0.02em;
+    }
+    .seg-group .btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    /* === FEATURE 3: X-RAY WIRING LEGEND === */
+    #xray-legend {
+      position: fixed;
+      left: 16px;
+      bottom: 84px;
+      width: 310px;
+      z-index: 16;
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 16, 20, 0.90);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    #xray-legend.open { display: block; }
+    #xray-legend h4 {
+      margin: 0 0 8px 0;
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #F59E0B;
+    }
+    .xl-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .xl-row:last-child { margin-bottom: 0; }
+    .xl-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* === FEATURE 4: BEFORE / AFTER MODAL === */
+    #ba-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(14px);
+    }
+    #ba-modal.open { display: flex; }
+    .ba-shell {
+      width: min(92vw, 1140px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ba-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #F4F4F5;
+    }
+    .ba-header h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .ba-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #ba-photo-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #18181B;
+      color: #F4F4F5;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ba-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 76vh;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: #09090B;
+      user-select: none;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .ba-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    #ba-before-img {
+      clip-path: inset(0 50% 0 0);
+    }
+    .ba-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2.5px;
+      background: #F59E0B;
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+    .ba-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #F59E0B;
+      color: #18181B;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      border: 2px solid #FFFBEB;
+    }
+    .ba-tag {
+      position: absolute;
+      top: 14px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: rgba(9, 9, 11, 0.76);
+      color: #FAFAFA;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      pointer-events: none;
+    }
+    .ba-tag-left { left: 14px; }
+    .ba-tag-right { right: 14px; color: #FCD34D; }
+    #ba-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+    }
+
+    /* === FEATURE 5: RECORDING PILL & TOAST === */
+    #rec-pill {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(185, 28, 28, 0.94);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      box-shadow: 0 8px 24px rgba(185, 28, 28, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    #rec-pill.active { display: inline-flex; }
+    .rec-blink {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      animation: recPulse 1s infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      display: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #18181B;
+      color: #F4F4F5;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.6);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+    #toast.show { display: block; }
   </style>
 
   <script type="importmap">
@@ -447,11 +736,70 @@
       <button class="btn" data-curtain="black">Full Black</button>
       <button class="btn" data-curtain="white">Full White</button>
       <span class="sep"></span>
+      <div class="seg-group" id="guest-switch" title="Switch guest seating count">
+        <span class="seg-lbl">Guests</span>
+        <button class="btn" data-guests="2">2</button>
+        <button class="btn active" data-guests="4">4</button>
+        <button class="btn" data-guests="6">6</button>
+      </div>
+      <span class="sep"></span>
+      <button class="btn active" id="btn-multiview">Multiview</button>
+      <button class="btn" id="btn-before-after">Before / After</button>
       <button class="btn active" id="btn-cinema-light">4300K Cinema</button>
       <button class="btn" id="btn-xray">X-Ray Wiring</button>
       <span class="sep"></span>
       <button class="btn" id="btn-move-mode">Move Everything</button>
       <button class="btn active-amber" id="btn-customize">Customize Room</button>
+    </div>
+  </div>
+
+  <!-- RECORDING TIMER PILL -->
+  <div id="rec-pill"><span class="rec-blink"></span><span id="rec-timer">REC 00:00</span></div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast"></div>
+
+  <!-- ATEM-STYLE LIVE 3-CAMERA MULTIVIEW HUD -->
+  <div id="multiview">
+    <div class="mv-pane"><div class="mv-strip"><span><span class="mv-dot" id="mv-dot-1"></span>CAM 1</span><span id="mv-st-1">REC</span></div></div>
+    <div class="mv-pane"><div class="mv-strip"><span><span class="mv-dot" id="mv-dot-2"></span>CAM 2</span><span id="mv-st-2">REC</span></div></div>
+    <div class="mv-pane"><div class="mv-strip"><span><span class="mv-dot" id="mv-dot-3"></span>CAM 3</span><span id="mv-st-3">REC</span></div></div>
+  </div>
+
+  <!-- X-RAY WIRING LEGEND -->
+  <div id="xray-legend">
+    <h4>Corrected Site Wiring (X-Ray)</h4>
+    <div class="xl-row"><span class="xl-swatch" style="background:#EF4444;"></span><span><strong>Red 4.0mm² AC:</strong> 3-RCBO DB → 2.0T AC (OFF UPS)</span></div>
+    <div class="xl-row"><span class="xl-swatch" style="background:#F59E0B;"></span><span><strong>Amber 1.5mm² Lighting:</strong> DB → Overhead Softbox &amp; Board</span></div>
+    <div class="xl-row"><span class="xl-swatch" style="background:#3B82F6;"></span><span><strong>Blue UPS Circuit:</strong> DB → External 2 kVA UPS (Outside) → Operator PDU &amp; Perimeter Cams</span></div>
+    <div class="xl-row"><span class="xl-swatch" style="background:#10B981;"></span><span><strong>Green Audio-Only XLR:</strong> Table Pedestal → Flat Floor Bridge → Operator Desk (NO 230V in Table)</span></div>
+  </div>
+
+  <!-- BEFORE / AFTER COMPARISON MODAL -->
+  <div id="ba-modal">
+    <div class="ba-shell">
+      <div class="ba-header">
+        <h3>Before / After · Real Room Photo vs 3D Studio Design</h3>
+        <div class="ba-controls">
+          <select id="ba-photo-select">
+            <option value="assets/real-room/wall-16ft-studs.jpg">Hero 16 ft Wall (Studs)</option>
+            <option value="assets/real-room/wall-16ft-teak-partition.jpg">16 ft Teak Partition Wall</option>
+            <option value="assets/real-room/wall-12ft-window.jpg">12 ft Window &amp; AC Wall</option>
+            <option value="assets/real-room/wall-12ft-extinguisher.jpg">12 ft Side Wall</option>
+            <option value="assets/real-room/corner-window-wood.jpg">Corner Window Angle</option>
+            <option value="assets/real-room/angle-wood-door.jpg">Entry Wood Door Angle</option>
+          </select>
+          <button class="btn" id="btn-ba-close">Close</button>
+        </div>
+      </div>
+      <div class="ba-stage" id="ba-stage">
+        <img id="ba-after-img" alt="After 3D Studio Render" />
+        <img id="ba-before-img" src="assets/real-room/wall-16ft-studs.jpg" alt="Before Real Room Photo" />
+        <div class="ba-divider" id="ba-divider"><div class="ba-handle">◀▶</div></div>
+        <span class="ba-tag ba-tag-left">BEFORE · Real Room</span>
+        <span class="ba-tag ba-tag-right">AFTER · 3D Design</span>
+        <input id="ba-range" type="range" min="0" max="100" value="50" aria-label="Before and After slider" />
+      </div>
     </div>
   </div>
 
@@ -673,6 +1021,7 @@
       <button class="btn" data-stop="plan">Top Plan</button>
       <span class="sep"></span>
       <button class="btn" id="btn-tour">Auto Tour</button>
+      <button class="btn" id="btn-record">● Record Video</button>
     </div>
   </div>
 
@@ -1053,6 +1402,7 @@
     const xlrGreenMat = new THREE.MeshStandardMaterial({ color: 0x10B981, emissive: 0x059669, emissiveIntensity: 0.55, roughness: 0.4 });
     const acRedMat = new THREE.MeshStandardMaterial({ color: 0xEF4444, emissive: 0xB91C1C, emissiveIntensity: 0.45, roughness: 0.4 });
     const upsBlueMat = new THREE.MeshStandardMaterial({ color: 0x3B82F6, emissive: 0x1D4ED8, emissiveIntensity: 0.45, roughness: 0.4 });
+    const lightAmberMat = new THREE.MeshStandardMaterial({ color: 0xF59E0B, emissive: 0xD97706, emissiveIntensity: 0.50, roughness: 0.4 });
 
     // =========================================================================
     // 1. ROOM SHELL (16 × 12 × 8.1 ft)
@@ -1496,6 +1846,21 @@
     sofaLounge.rotation.y = Math.PI;
     loungeGroup.add(sofaLounge);
 
+    // Extra 2 Armchairs + Floor Mic Stands for 6-Guest Mode (hidden by default in 4-Guest Mode!)
+    const extraGuestGroup = new THREE.Group();
+    const c3 = buildCognacArmchair();
+    c3.position.set(-3.6, 0, 0.4);
+    c3.rotation.y = 1.35;
+    extraGuestGroup.add(c3);
+
+    const c4 = buildCognacArmchair();
+    c4.position.set(4.7, 0, 0.2);
+    c4.rotation.y = -1.35;
+    extraGuestGroup.add(c4);
+
+    extraGuestGroup.visible = false;
+    scene.add(extraGuestGroup);
+
     // Round Walnut-Top + Fluted Black Pedestal Table (from Hero.jpg!)
     const loungeTableGroup = new THREE.Group();
     loungeGroup.add(loungeTableGroup);
@@ -1627,6 +1992,10 @@
 
     sixGuestGroup.visible = false;
 
+    // Add 2 floor mic stands for the 6-Guest extra chairs (uses buildFloorMicStand)
+    extraGuestGroup.add(buildFloorMicStand(-2.45, 0.65, 1.35));
+    extraGuestGroup.add(buildFloorMicStand(3.55, 0.45, -1.35));
+
     // =========================================================================
     // 5. STUDIO GEAR, LIGHTING FIXTURES & DECOR
     // =========================================================================
@@ -1750,40 +2119,162 @@
     scene.add(opDeskGroup);
 
     // =========================================================================
-    // 6. X-RAY CORRECTED WIRING OVERLAY (Audio-Only Table + Perimeter UPS PDU)
+    // 6. X-RAY CORRECTED WIRING OVERLAY (All runs below Y = 7.9 ft ceiling)
+    //    - 3-RCBO DB at (-7.1, 5.0, 5.8)
+    //    - Red 4.0mm² AC circuit OFF UPS
+    //    - Amber 1.5mm² Lighting circuit (Softbox + Hero Board)
+    //    - Blue UPS circuit -> External 2 kVA UPS OUTSIDE room (-6.0, 1.0, 6.7) -> Operator PDU & Perimeter Cams
+    //    - Green Audio-Only XLR -> Flat Black Beveled Floor Cable Bridge -> Operator Desk (NO 230V in Table!)
     // =========================================================================
     const wiringGroup = new THREE.Group();
     scene.add(wiringGroup);
 
-    // Green XLR floor bridge from table pedestals to Operator Desk (Audio-Only!)
-    const xlrPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.5, 1.5, 0.0),
-      new THREE.Vector3(0.5, 0.12, 0.0),
-      new THREE.Vector3(-3.0, 0.12, -0.2),
-      new THREE.Vector3(-6.4, 0.12, -0.2),
-      new THREE.Vector3(-6.4, 2.5, -0.2)
-    ]);
-    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(xlrPath, 48, 0.06, 8, false), xlrGreenMat));
+    function makeXrayLabel(text, bgHex = '#18181B', borderHex = '#F59E0B') {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 500, 84, 18);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = borderHex;
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 28px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 48);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(2.15, 0.40, 1);
+      sp.renderOrder = 999;
+      return sp;
+    }
 
-    // Red 4.0mm² AC dedicated line (DB -> Ceiling -> 2.0T AC on Wall 2, OFF UPS!)
+    // 1. Highlighted 3-RCBO Distribution Board at (-7.1, 5.0, 5.8)
+    const xrayDbBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 1.25, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0x27272A, emissive: 0x3F3F46, emissiveIntensity: 0.35, roughness: 0.4, metalness: 0.5 })
+    );
+    xrayDbBox.position.set(-7.1, 5.0, 5.8);
+    wiringGroup.add(xrayDbBox);
+    [0xEF4444, 0xF59E0B, 0x3B82F6].forEach((col, i) => {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.32, 0.06), new THREE.MeshBasicMaterial({ color: col }));
+      strip.position.set(-7.36 + i * 0.26, 5.0, 5.64);
+      wiringGroup.add(strip);
+    });
+
+    // 2. External 2 kVA Online UPS Box OUTSIDE Room at (-6.0, 1.0, 6.7)
+    const extUpsBox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 1.75, 0.9),
+      new THREE.MeshStandardMaterial({ color: 0x1E293B, emissive: 0x1D4ED8, emissiveIntensity: 0.35, roughness: 0.45, metalness: 0.55 })
+    );
+    extUpsBox.position.set(-6.0, 1.0, 6.7);
+    wiringGroup.add(extUpsBox);
+    const upsLed = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: 0x60A5FA }));
+    upsLed.position.set(-6.0, 1.55, 6.24);
+    wiringGroup.add(upsLed);
+
+    // 3. Red 4.0mm² AC Dedicated Circuit (DB -> Y=7.75 -> 2.0T AC on Wall 2, OFF UPS)
     const acPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-7.1, 5.0, 5.8),
-      new THREE.Vector3(-7.1, 7.8, 5.8),
-      new THREE.Vector3(7.5, 7.8, 5.8),
-      new THREE.Vector3(7.5, 7.2, -0.2)
+      new THREE.Vector3(-7.1, 5.4, 5.8),
+      new THREE.Vector3(-7.1, 7.75, 5.8),
+      new THREE.Vector3(7.6, 7.75, 5.8),
+      new THREE.Vector3(7.6, 7.2, -0.2)
     ]);
-    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(acPath, 48, 0.055, 8, false), acRedMat));
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(acPath, 56, 0.06, 8, false), acRedMat));
 
-    // Blue Perimeter UPS Output line (External UPS -> Operator Desk -> Perimeter Cams, NEVER inside table!)
-    const upsPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-7.1, 4.6, 5.8),
-      new THREE.Vector3(-7.7, 1.2, 5.6),
-      new THREE.Vector3(-7.7, 1.2, -0.2),
-      new THREE.Vector3(-6.6, 2.4, -0.2),
-      new THREE.Vector3(-5.8, 0.3, 2.1),
-      new THREE.Vector3(-4.3, 0.3, 2.1)
+    // 4. Amber 1.5mm² Lighting Circuit (DB -> Overhead Softbox & 6x4 Hero Board)
+    const lightMainPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-7.1, 5.3, 5.8),
+      new THREE.Vector3(-7.1, 7.55, 5.8),
+      new THREE.Vector3(-2.5, 7.55, 2.2),
+      new THREE.Vector3(0.5, 7.55, -0.4)
     ]);
-    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(upsPath, 48, 0.055, 8, false), upsBlueMat));
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(lightMainPath, 48, 0.05, 8, false), lightAmberMat));
+
+    const lightBoardPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.5, 7.55, -0.4),
+      new THREE.Vector3(0.1, 7.55, -5.55),
+      new THREE.Vector3(-0.2, 6.3, -5.55)
+    ]);
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(lightBoardPath, 32, 0.045, 8, false), lightAmberMat));
+
+    // 5. Blue UPS Circuit (DB -> Outside to 2 kVA UPS -> Back Inside -> Operator Desk PDU -> Perimeter Cams)
+    const upsOutPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-7.1, 4.5, 5.8),
+      new THREE.Vector3(-7.1, 1.4, 5.8),
+      new THREE.Vector3(-6.4, 1.4, 6.35),
+      new THREE.Vector3(-6.0, 1.4, 6.7)
+    ]);
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(upsOutPath, 32, 0.055, 8, false), upsBlueMat));
+
+    const upsReturnPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-6.0, 0.7, 6.7),
+      new THREE.Vector3(-7.65, 0.7, 5.8),
+      new THREE.Vector3(-7.65, 1.1, -0.2),
+      new THREE.Vector3(-6.7, 2.35, -0.2)
+    ]);
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(upsReturnPath, 48, 0.055, 8, false), upsBlueMat));
+
+    // Perimeter branches from Operator PDU to Cam 1, Cam 2, Cam 3 (NEVER inside table!)
+    const upsCamsPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-6.7, 2.2, -0.2),
+      new THREE.Vector3(-7.55, 0.25, -0.2),
+      new THREE.Vector3(-5.7, 0.25, 1.6),
+      new THREE.Vector3(-7.55, 0.25, -2.8),
+      new THREE.Vector3(-5.6, 0.25, -2.8),
+      new THREE.Vector3(-5.6, 0.25, -5.5),
+      new THREE.Vector3(5.4, 0.25, -5.5),
+      new THREE.Vector3(5.4, 0.25, -3.5)
+    ]);
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(upsCamsPath, 72, 0.045, 8, false), upsBlueMat));
+
+    // 6. Green Audio-Only XLR Route + Flat Black Beveled Floor Cable Bridge (Table -> Operator Desk)
+    const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x18181B, roughness: 0.72, metalness: 0.2 });
+    const bridgeTop = new THREE.Mesh(new THREE.BoxGeometry(6.3, 0.09, 0.52), bridgeMat);
+    bridgeTop.position.set(-2.95, 0.045, -0.3);
+    wiringGroup.add(bridgeTop);
+    // Beveled side ramps along cable bridge
+    [-0.32, 0.32].forEach((dz) => {
+      const ramp = new THREE.Mesh(new THREE.BoxGeometry(6.3, 0.045, 0.16), bridgeMat);
+      ramp.position.set(-2.95, 0.022, -0.3 + dz);
+      ramp.rotation.x = dz > 0 ? 0.35 : -0.35;
+      wiringGroup.add(ramp);
+    });
+
+    const xlrPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.3, 1.5, -0.35),
+      new THREE.Vector3(0.3, 0.12, -0.35),
+      new THREE.Vector3(-3.0, 0.12, -0.3),
+      new THREE.Vector3(-6.3, 0.12, -0.2),
+      new THREE.Vector3(-6.3, 2.45, -0.2)
+    ]);
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(xlrPath, 48, 0.055, 8, false), xlrGreenMat));
+
+    // 7. Always-Readable Sprite Labels
+    const lblDb = makeXrayLabel('3-RCBO DB (Entry)', '#18181B', '#F59E0B');
+    lblDb.position.set(-6.8, 6.0, 5.5);
+    wiringGroup.add(lblDb);
+
+    const lblAc = makeXrayLabel('AC 4.0mm² · OFF UPS', '#450A0A', '#EF4444');
+    lblAc.position.set(2.2, 7.25, 5.3);
+    wiringGroup.add(lblAc);
+
+    const lblUps = makeXrayLabel('2 kVA UPS (OUTSIDE ROOM)', '#172554', '#3B82F6');
+    lblUps.position.set(-5.7, 2.4, 6.5);
+    wiringGroup.add(lblUps);
+
+    const lblPdu = makeXrayLabel('Non-Surge PDU · Perimeter Cams', '#172554', '#3B82F6');
+    lblPdu.position.set(-6.1, 3.85, 0.4);
+    wiringGroup.add(lblPdu);
+
+    const lblXlr = makeXrayLabel('Audio-Only XLR · NO 230V in Table', '#064E3B', '#10B981');
+    lblXlr.position.set(-2.2, 1.45, -0.35);
+    wiringGroup.add(lblXlr);
 
     wiringGroup.visible = false;
 
@@ -1895,6 +2386,30 @@
     let camAnim = null;
     let autoTour = false;
     let currentStop = 'hero';
+    let guestCount = 4;
+    let mvEnabled = true;
+    let isRecording = false;
+    let tourElapsed = 0;
+    const TOUR_DURATION = 30.0;
+    let tourPosCurve = null;
+    let tourTargetCurve = null;
+    let tourFovs = [];
+
+    function updateMultiviewVisibility() {
+      const mvEl = document.getElementById('multiview');
+      if (!mvEl) return;
+      const shouldShow = mvEnabled && currentStop !== 'plan' && !isRecording;
+      mvEl.classList.toggle('hidden', !shouldShow);
+    }
+
+    function setGuests(n) {
+      guestCount = n;
+      sofaLounge.visible = n >= 4;
+      extraGuestGroup.visible = n === 6;
+      document.querySelectorAll('[data-guests]').forEach((b) => {
+        b.classList.toggle('active', parseInt(b.dataset.guests, 10) === n);
+      });
+    }
 
     function goToStop(key, instant = false) {
       const s = STOPS[key];
@@ -1903,6 +2418,7 @@
       // Hide ceiling & grid in Top Plan view so you can see inside cleanly!
       ceilingGroup.visible = key !== 'plan';
       softboxGroup.visible = key !== 'plan';
+      updateMultiviewVisibility();
 
       document.querySelectorAll('[data-stop]').forEach((b) => {
         b.classList.toggle('active', b.dataset.stop === key);
@@ -1945,6 +2461,10 @@
     function setLayout() {
       loungeGroup.visible = true;
       sixGuestGroup.visible = false;
+
+    // Add 2 floor mic stands for the 6-Guest extra chairs (uses buildFloorMicStand)
+    extraGuestGroup.add(buildFloorMicStand(-2.45, 0.65, 1.35));
+    extraGuestGroup.add(buildFloorMicStand(3.55, 0.45, -1.35));
     }
 
     let heroCurtainPct = 58; // 58% frames the 6×4 ft board cleanly; 100% fully closed; 0% parked at edges!
@@ -2031,23 +2551,195 @@
     function setXray(on) {
       wiringGroup.visible = on;
       document.getElementById('btn-xray').classList.toggle('active-xlr', on);
+      document.getElementById('xray-legend').classList.toggle('open', on);
+      document.getElementById('view-note').style.display = on ? 'none' : '';
       if (on) {
         setLighting(false);
       }
     }
 
+    // --- 30-SECOND CINEMATIC AUTO TOUR & VIDEO RECORDING ---
+    const TOUR_STOPS = ['hero', 'entry', 'sofa', 'host', 'cam1', 'cam2', 'cam3', 'operator', 'plan', 'hero'];
+
+    function getStopPosVec(key) {
+      const s = STOPS[key];
+      if (key === 'cam1') return new THREE.Vector3(cam1.position.x + 0.5, cam1.position.y + 3.85, cam1.position.z - 0.1);
+      if (key === 'cam2') return new THREE.Vector3(cam2.position.x + 0.6, cam2.position.y + 3.85, cam2.position.z + 0.3);
+      if (key === 'cam3') return new THREE.Vector3(cam3.position.x - 0.6, cam3.position.y + 3.85, cam3.position.z + 0.4);
+      return new THREE.Vector3(...s.pos);
+    }
+
+    function startAutoTour() {
+      const pts = TOUR_STOPS.map((k) => getStopPosVec(k));
+      const tgts = TOUR_STOPS.map((k) => new THREE.Vector3(...STOPS[k].target));
+      tourFovs = TOUR_STOPS.map((k) => STOPS[k].fov || 50);
+      tourPosCurve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+      tourTargetCurve = new THREE.CatmullRomCurve3(tgts, false, 'centripetal', 0.5);
+      tourElapsed = 0;
+      camAnim = null;
+      autoTour = true;
+      currentStop = 'tour';
+      document.getElementById('cam-hud').classList.remove('active');
+      document.getElementById('btn-tour').classList.add('active');
+      document.getElementById('view-note').innerHTML = '<strong>30s Cinematic Auto Tour</strong>Gliding smoothly through every camera angle, seating POV, operator desk, and top floor plan.';
+    }
+
+    function stopAutoTour(restoreHero = false) {
+      autoTour = false;
+      document.getElementById('btn-tour').classList.remove('active');
+      ceilingGroup.visible = true;
+      softboxGroup.visible = true;
+      if (restoreHero) goToStop('hero', true);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 4500);
+    }
+
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recTimerInterval = null;
+    let recStartMs = 0;
+
+    function pickSupportedMime() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const list = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      for (const m of list) {
+        if (MediaRecorder.isTypeSupported(m)) return m;
+      }
+      return '';
+    }
+
+    function startRecording() {
+      if (typeof renderer.domElement.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        showToast('Video recording is not supported in this browser.');
+        return;
+      }
+      const mimeType = pickSupportedMime();
+      const stream = renderer.domElement.captureStream(30);
+      recChunks = [];
+      try {
+        mediaRecorder = mimeType
+          ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8000000 })
+          : new MediaRecorder(stream, { videoBitsPerSecond: 8000000 });
+      } catch (err) {
+        mediaRecorder = new MediaRecorder(stream);
+      }
+      isRecording = true;
+      updateMultiviewVisibility();
+      const recBtn = document.getElementById('btn-record');
+      recBtn.textContent = '■ Stop Rec';
+      recBtn.classList.add('active-amber');
+      const pill = document.getElementById('rec-pill');
+      pill.classList.add('active');
+      recStartMs = Date.now();
+      document.getElementById('rec-timer').textContent = 'REC 00:00';
+      recTimerInterval = setInterval(() => {
+        const secs = Math.floor((Date.now() - recStartMs) / 1000);
+        const mm = String(Math.floor(secs / 60)).padStart(2, '0');
+        const ss = String(secs % 60).padStart(2, '0');
+        document.getElementById('rec-timer').textContent = `REC ${mm}:${ss}`;
+      }, 250);
+
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+      };
+      mediaRecorder.onstop = () => {
+        const isMp4 = (mediaRecorder.mimeType || mimeType || '').includes('mp4');
+        const blob = new Blob(recChunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = isMp4 ? 'movie-tone-room-tour.mp4' : 'movie-tone-room-tour.webm';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        isRecording = false;
+        clearInterval(recTimerInterval);
+        document.getElementById('rec-pill').classList.remove('active');
+        recBtn.textContent = '● Record Video';
+        recBtn.classList.remove('active-amber');
+        updateMultiviewVisibility();
+        showToast('Video saved — WhatsApp pe bhej sakte ho');
+      };
+
+      goToStop('hero', true);
+      startAutoTour();
+      mediaRecorder.start(250);
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      if (autoTour) stopAutoTour(false);
+    }
+
+    // --- BEFORE / AFTER MODAL ---
+    const baModal = document.getElementById('ba-modal');
+    const baBeforeImg = document.getElementById('ba-before-img');
+    const baAfterImg = document.getElementById('ba-after-img');
+    const baDivider = document.getElementById('ba-divider');
+    const baRange = document.getElementById('ba-range');
+    const baPhotoSelect = document.getElementById('ba-photo-select');
+
+    function setBaSlider(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      baRange.value = String(clamped);
+      baBeforeImg.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+      baDivider.style.left = `${clamped}%`;
+    }
+
+    function openBeforeAfter() {
+      if (autoTour) stopAutoTour(false);
+      goToStop('hero', true);
+      const prevMv = mvEnabled;
+      mvEnabled = false;
+      updateMultiviewVisibility();
+      composer.render();
+      baAfterImg.src = renderer.domElement.toDataURL('image/jpeg', 0.92);
+      mvEnabled = prevMv;
+      updateMultiviewVisibility();
+      setBaSlider(50);
+      baModal.classList.add('open');
+    }
+
+    baRange.addEventListener('input', (e) => setBaSlider(parseFloat(e.target.value)));
+    baPhotoSelect.addEventListener('change', (e) => { baBeforeImg.src = e.target.value; });
+    document.getElementById('btn-before-after').addEventListener('click', openBeforeAfter);
+    document.getElementById('btn-ba-close').addEventListener('click', () => baModal.classList.remove('open'));
+    baModal.addEventListener('click', (e) => { if (e.target === baModal) baModal.classList.remove('open'); });
+
     // Bind UI
+    document.querySelectorAll('[data-guests]').forEach((b) => {
+      b.addEventListener('click', () => setGuests(parseInt(b.dataset.guests, 10)));
+    });
+    document.getElementById('btn-multiview').addEventListener('click', (e) => {
+      mvEnabled = !mvEnabled;
+      e.currentTarget.classList.toggle('active', mvEnabled);
+      updateMultiviewVisibility();
+    });
     document.querySelectorAll('[data-stop]').forEach((b) => {
-      b.addEventListener('click', () => { autoTour = false; document.getElementById('btn-tour').classList.remove('active'); goToStop(b.dataset.stop); });
+      b.addEventListener('click', () => {
+        if (isRecording) stopRecording();
+        else if (autoTour) stopAutoTour(false);
+        goToStop(b.dataset.stop);
+      });
     });
     document.querySelectorAll('[data-curtain]').forEach((b) => {
       b.addEventListener('click', () => setCurtain(b.dataset.curtain));
     });
     document.getElementById('btn-cinema-light').addEventListener('click', () => setLighting(!cinemaMode));
     document.getElementById('btn-xray').addEventListener('click', () => setXray(!wiringGroup.visible));
-    document.getElementById('btn-tour').addEventListener('click', (e) => {
-      autoTour = !autoTour;
-      e.currentTarget.classList.toggle('active', autoTour);
+    document.getElementById('btn-tour').addEventListener('click', () => {
+      if (autoTour) stopAutoTour(false);
+      else startAutoTour();
+    });
+    document.getElementById('btn-record').addEventListener('click', () => {
+      if (isRecording) stopRecording();
+      else startRecording();
     });
 
     // --- LIVE CUSTOMIZE DRAWER HANDLERS ---
@@ -2234,12 +2926,23 @@
     }
 
     function applyCameraPower() {
-      [['cam1', 'cam-pwr-1', 'Cam 1'], ['cam2', 'cam-pwr-2', 'Cam 2'], ['cam3', 'cam-pwr-3', 'Cam 3']].forEach(([cid, btnId, label]) => {
+      [['cam1', 'cam-pwr-1', 'Cam 1', '1'], ['cam2', 'cam-pwr-2', 'Cam 2', '2'], ['cam3', 'cam-pwr-3', 'Cam 3', '3']].forEach(([cid, btnId, label, idx]) => {
         const on = camState[cid];
         const btn = document.getElementById(btnId);
+        const dotColor = on ? (camState.recMaster ? '#EF4444' : '#10B981') : '#52525B';
         btn.classList.toggle('active', on);
-        btn.innerHTML = `<span class="sw-dot" style="background:${on ? (camState.recMaster ? '#EF4444' : '#10B981') : '#52525B'}"></span>${label} ${on ? 'ON' : 'OFF'}`;
+        btn.innerHTML = `<span class="sw-dot" style="background:${dotColor}"></span>${label} ${on ? 'ON' : 'OFF'}`;
         tallyMats[cid].color.setHex(!on ? 0x27272A : camState.recMaster ? 0xEF4444 : 0x10B981);
+        const mvDot = document.getElementById(`mv-dot-${idx}`);
+        const mvSt = document.getElementById(`mv-st-${idx}`);
+        if (mvDot) {
+          mvDot.style.background = dotColor;
+          mvDot.style.boxShadow = on ? `0 0 6px ${dotColor}` : 'none';
+        }
+        if (mvSt) {
+          mvSt.textContent = !on ? 'OFF' : camState.recMaster ? 'REC' : 'STBY';
+          mvSt.style.color = !on ? '#A1A1AA' : camState.recMaster ? '#FCA5A5' : '#6EE7B7';
+        }
       });
       const recBtn = document.getElementById('cam-rec-master');
       recBtn.classList.toggle('active', camState.recMaster);
@@ -2408,6 +3111,9 @@
       setTableFinish('walnut');
       setCurtain('split');
       setLayout('lounge');
+      setGuests(4);
+      c3.position.set(-3.6, 0, 0.4); c3.rotation.y = 1.35;
+      c4.position.set(4.7, 0, 0.2); c4.rotation.y = -1.35;
       setLighting(true);
       setXray(false);
       document.getElementById('input-brand').value = 'movie tone';
@@ -2432,6 +3138,8 @@
       { id: 'sofa',     obj: sofaLounge,       name: 'Cognac 3-Seater Sofa',      radius: 2.2, mode: 'floor' },
       { id: 'chair1',   obj: c1,               name: 'Left Cognac Armchair',      radius: 1.2, mode: 'floor' },
       { id: 'chair2',   obj: c2,               name: 'Right Cognac Armchair',     radius: 1.2, mode: 'floor' },
+      { id: 'chair3',   obj: c3,               name: 'Extra Left Armchair (6P)',  radius: 1.2, mode: 'floor' },
+      { id: 'chair4',   obj: c4,               name: 'Extra Right Armchair (6P)', radius: 1.2, mode: 'floor' },
       { id: 'table',    obj: loungeTableGroup, name: 'Round Fluted Coffee Table', radius: 1.5, mode: 'floor' },
       { id: 'rug',      obj: rug,              name: 'Acoustic Studio Rug',       radius: 3.0, mode: 'floor' },
       { id: 'lamp',     obj: lampGroup,        name: 'Brass Tripod Floor Lamp',   radius: 0.8, mode: 'floor' },
@@ -2512,6 +3220,8 @@
     swapWithBlenderGLB(sofaLounge, 'assets/sofa.glb?v=2', 'sofa', Math.PI);
     swapWithBlenderGLB(c1, 'assets/armchair.glb?v=2', 'chair1', Math.PI);
     swapWithBlenderGLB(c2, 'assets/armchair.glb?v=2', 'chair2', Math.PI);
+    swapWithBlenderGLB(c3, 'assets/armchair.glb?v=2', 'chair3', Math.PI);
+    swapWithBlenderGLB(c4, 'assets/armchair.glb?v=2', 'chair4', Math.PI);
     swapWithBlenderGLB(loungeTableGroup, 'assets/coffee_table.glb?v=2', 'table', 0, true, [0.3, 0, -0.35]);
     swapWithBlenderGLB(cam1, 'assets/cinema_camera.glb?v=2', 'cam1', Math.PI);
     swapWithBlenderGLB(cam2, 'assets/cinema_camera.glb?v=2', 'cam2', Math.PI);
@@ -2740,12 +3450,104 @@
     window.addEventListener('keydown', (e) => { keys[e.code] = true; });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+    // =========================================================================
+    // ATEM-STYLE LIVE 3-CAMERA MULTIVIEW RENDER-TO-TEXTURE (Operator Monitor + HUD)
+    // =========================================================================
+    const MV_W = 1152;
+    const MV_H = 216;
+    const MV_PANE_W = 384;
+    const mvRT = new THREE.WebGLRenderTarget(MV_W, MV_H, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter
+    });
+    mvRT.texture.colorSpace = THREE.SRGBColorSpace;
+    opMonitor.material[0].map = mvRT.texture;
+    opMonitor.material[0].needsUpdate = true;
+
+    const mvAspect = MV_PANE_W / MV_H;
+    const mvCams = [
+      new THREE.PerspectiveCamera(54, mvAspect, 0.1, 80),
+      new THREE.PerspectiveCamera(36, mvAspect, 0.1, 80),
+      new THREE.PerspectiveCamera(36, mvAspect, 0.1, 80)
+    ];
+
+    const mvOverlayScene = new THREE.Scene();
+    const mvOverlayCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const mvOverlayQuad = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.MeshBasicMaterial({ map: mvRT.texture, toneMapped: false, depthTest: false, depthWrite: false })
+    );
+    mvOverlayScene.add(mvOverlayQuad);
+
+    let mvFrameCount = 0;
+    function renderMultiviewRT() {
+      const prevOpVis = opMonitor.visible;
+      const prevRingVis = selRing.visible;
+      opMonitor.visible = false;
+      selRing.visible = false;
+
+      const prevTarget = renderer.getRenderTarget();
+      const prevAutoClear = renderer.autoClear;
+      renderer.autoClear = false;
+      renderer.setRenderTarget(mvRT);
+      renderer.setScissorTest(true);
+
+      const camIds = ['cam1', 'cam2', 'cam3'];
+      for (let i = 0; i < 3; i++) {
+        const cid = camIds[i];
+        const vx = i * MV_PANE_W;
+        renderer.setViewport(vx, 0, MV_PANE_W, MV_H);
+        renderer.setScissor(vx, 0, MV_PANE_W, MV_H);
+        renderer.setClearColor(0x09090B, 1);
+        renderer.clear(true, true, true);
+        if (!camState[cid]) continue;
+
+        const vc = mvCams[i];
+        if (cid === 'cam1') vc.position.set(cam1.position.x + 0.5, cam1.position.y + 3.85, cam1.position.z - 0.1);
+        else if (cid === 'cam2') vc.position.set(cam2.position.x + 0.6, cam2.position.y + 3.85, cam2.position.z + 0.3);
+        else vc.position.set(cam3.position.x - 0.6, cam3.position.y + 3.85, cam3.position.z + 0.4);
+        vc.lookAt(...STOPS[cid].target);
+        renderer.render(scene, vc);
+      }
+
+      renderer.setScissorTest(false);
+      renderer.setRenderTarget(prevTarget);
+      renderer.autoClear = prevAutoClear;
+      renderer.setViewport(0, 0, container.clientWidth, container.clientHeight);
+      opMonitor.visible = prevOpVis;
+      selRing.visible = prevRingVis;
+    }
+
+    function compositeMultiviewHUD() {
+      if (!mvEnabled || currentStop === 'plan' || isRecording || window.innerWidth <= 820) return;
+      const mvEl = document.getElementById('multiview');
+      if (!mvEl || mvEl.classList.contains('hidden')) return;
+      const rect = mvEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const cRect = renderer.domElement.getBoundingClientRect();
+      const x = rect.left - cRect.left;
+      const y = cRect.height - (rect.bottom - cRect.top);
+      const w = rect.width;
+      const h = rect.height;
+
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.setScissorTest(true);
+      renderer.setViewport(x, y, w, h);
+      renderer.setScissor(x, y, w, h);
+      renderer.render(mvOverlayScene, mvOverlayCam);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, cRect.width, cRect.height);
+      renderer.autoClear = true;
+    }
+
     // URL Hash Support for Instant State Loading
     function applyHash() {
       const h = (window.location.hash || '').toLowerCase();
       if (h.includes('customize')) drawer.classList.add('open');
-      if (h.includes('6guest')) setLayout('6guest');
-      if (h.includes('lounge')) setLayout('lounge');
+      if (h.includes('guests2')) setGuests(2);
+      else if (h.includes('guests6') || h.includes('6guest')) setGuests(6);
+      else if (h.includes('guests4') || h.includes('lounge')) setGuests(4);
       if (h.includes('white')) setCurtain('white');
       if (h.includes('black')) setCurtain('black');
       if (h.includes('xray')) setXray(true);
@@ -2756,6 +3558,8 @@
       else if (h.includes('operator')) goToStop('operator', true);
       else if (h.includes('plan')) goToStop('plan', true);
       else goToStop('hero', true);
+      if (h.includes('tour')) startAutoTour();
+      if (h.includes('beforeafter')) setTimeout(openBeforeAfter, 1500);
     }
     applyHash();
     window.addEventListener('hashchange', applyHash);
@@ -2806,16 +3610,42 @@
         }
       }
 
-      if (autoTour && !camAnim) {
-        const t = clock.elapsedTime * 0.28;
-        camera.position.x = Math.cos(t) * 5.6 - 0.6;
-        camera.position.z = Math.sin(t) * 3.8 + 0.8;
-        camera.position.y = 4.0 + Math.sin(t * 2) * 0.25;
-        controls.target.set(0.6, 2.8, -0.8);
+      if (autoTour && tourPosCurve && tourTargetCurve) {
+        tourElapsed += dt;
+        const u = Math.min(1, tourElapsed / TOUR_DURATION);
+        tourPosCurve.getPoint(u, camera.position);
+        tourTargetCurve.getPoint(u, controls.target);
+
+        // Smooth FOV interpolation across tour stops
+        const segFloat = u * (tourFovs.length - 1);
+        const segIdx = Math.min(tourFovs.length - 2, Math.floor(segFloat));
+        const segFrac = segFloat - segIdx;
+        const nextFov = THREE.MathUtils.lerp(tourFovs[segIdx], tourFovs[segIdx + 1], segFrac);
+        if (Math.abs(camera.fov - nextFov) > 0.05) {
+          camera.fov = nextFov;
+          camera.updateProjectionMatrix();
+        }
+
+        // Hide ceiling & softbox smoothly around Top Plan stop (stop 8 of 9 -> u ~ 0.89)
+        const nearPlan = u > 0.80 && u < 0.95;
+        ceilingGroup.visible = !nearPlan;
+        softboxGroup.visible = !nearPlan;
+
+        if (tourElapsed >= TOUR_DURATION) {
+          stopAutoTour(true);
+          if (isRecording) stopRecording();
+        }
       }
 
       controls.update();
+
+      if (mvFrameCount % 3 === 0) {
+        renderMultiviewRT();
+      }
+      mvFrameCount++;
+
       composer.render();
+      compositeMultiviewHUD();
     }
     animate();
   </script>
