@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>movie tone · Interactive 3D Room Visit (16×12×8.1 ft Vadodara Studio)</title>
+  <title>movie tone · Blender 5.3 High-Poly Interactive 3D Room Visit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -390,8 +390,8 @@
   <!-- TOP HUD -->
   <div class="hud-top">
     <div class="brand-card">
-      <div class="eyebrow"><span class="live-dot"></span> ROOM VISIT · 16 × 12 × 8.1 FT VADODARA STUDIO</div>
-      <h1>movie tone · Real-World Interactive Walkthrough</h1>
+      <div class="eyebrow"><span class="live-dot"></span> BLENDER 5.3 GLB EDITION · 16 × 12 × 8.1 FT STUDIO</div>
+      <h1>movie tone · Blender High-Poly Interactive Walkthrough</h1>
       <p>Cognac leather sofa &amp; armchairs · B&amp;W velvet curtains · 6×4 ft board · Audio-only table</p>
     </div>
 
@@ -569,6 +569,11 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
     // =========================================================================
     // COORDINATE SYSTEM: 1 unit = 1 foot
@@ -615,7 +620,19 @@
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.18;
+    scene.environmentIntensity = 0.22;
+
+    // Cinematic Post-Processing Pipeline (UnrealBloom for realistic neon board, window & warm LEDs!)
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(container.clientWidth, container.clientHeight),
+      0.28, // strength (subtle realistic cinema glow)
+      0.55, // radius
+      0.82  // threshold (only bright LEDs, neon logo, window & softbox bloom!)
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -2173,6 +2190,71 @@
       });
     });
 
+    // =========================================================================
+    // LOAD REAL SCULPTED BLENDER 5.3 .GLB MODELS INTO EXISTING MOVABLE GROUPS!
+    // =========================================================================
+    const gltfLoader = new GLTFLoader();
+    const M_TO_FT = 1 / 0.3048; // Blender exported in meters -> scene uses feet
+
+    function swapWithBlenderGLB(targetGroup, glbUrl, movableId, yRotOffset = 0, keepMics = false, posOffset = [0, 0, 0]) {
+      gltfLoader.load(glbUrl, (gltf) => {
+        const model = gltf.scene;
+        model.scale.setScalar(M_TO_FT);
+        model.rotation.y = yRotOffset;
+        model.position.set(...posOffset);
+        model.traverse((c) => {
+          if (c.isMesh) {
+            c.castShadow = true;
+            c.receiveShadow = true;
+            // Re-bind PBR materials so Blender v2 procedural shaders & Customize Room swatches look photoreal live!
+            if (c.material && c.material.name) {
+              const mn = c.material.name;
+              if (mn.includes('CognacLeather')) c.material = cognacLeatherMat;
+              else if (mn.includes('DarkWalnut')) c.material = tableTopMat;
+              else if (mn.includes('BlackAsh')) c.material = blackAshMat;
+              else if (mn.includes('CreamBoucle')) c.material = creamPillowMat;
+              else if (mn.includes('OliveVelvet')) c.material = olivePillowMat;
+              else if (mn.includes('CharcoalPillow') || mn.includes('CharcoalFelt')) c.material = darkPillowMat;
+              else if (mn.includes('MatteBlackMetal')) c.material = matteMetalMat;
+              else if (mn.includes('WarmBrass')) c.material = brassMat;
+              else if (mn.includes('LeafDark')) c.material = new THREE.MeshStandardMaterial({ color: 0x26441C, roughness: 0.48 });
+              else if (mn.includes('LeafMid')) c.material = new THREE.MeshStandardMaterial({ color: 0x3C6B28, roughness: 0.44 });
+              else if (mn.includes('PottingSoil')) c.material = new THREE.MeshStandardMaterial({ color: 0x2C2016, roughness: 0.96 });
+              else if (mn.includes('BookPages')) c.material = new THREE.MeshStandardMaterial({ color: 0xDDD4C4, roughness: 0.88 });
+              else if (mn.includes('BlackCoffee')) c.material = new THREE.MeshStandardMaterial({ color: 0x1A0F08, roughness: 0.12 });
+              else if (mn.includes('BrushedSilver')) c.material = new THREE.MeshStandardMaterial({ color: 0xC4C8CE, roughness: 0.25, metalness: 0.9 });
+              else if (mn.includes('RedAccent')) c.material = new THREE.MeshStandardMaterial({ color: 0xB91C1C, roughness: 0.32, metalness: 0.4 });
+            }
+          }
+        });
+        // Clear old procedural meshes inside targetGroup (optionally keeping mic boom arms on table)
+        const toRemove = [];
+        targetGroup.children.forEach((ch) => {
+          if (keepMics && ch.isGroup) return; // keep mic boom arm sub-groups
+          toRemove.push(ch);
+        });
+        toRemove.forEach((ch) => targetGroup.remove(ch));
+        targetGroup.add(model);
+
+        // Re-tag all newly loaded Blender meshes for Move Everything click-and-drag!
+        const entry = MOVABLES.find((m) => m.id === movableId);
+        if (entry) {
+          targetGroup.traverse((c) => {
+            if (c.isMesh) c.userData.movableEntry = entry;
+          });
+        }
+      }, undefined, (err) => console.warn('GLB load error:', glbUrl, err));
+    }
+
+    swapWithBlenderGLB(sofaLounge, 'assets/sofa.glb?v=2', 'sofa', Math.PI);
+    swapWithBlenderGLB(c1, 'assets/armchair.glb?v=2', 'chair1', Math.PI);
+    swapWithBlenderGLB(c2, 'assets/armchair.glb?v=2', 'chair2', Math.PI);
+    swapWithBlenderGLB(loungeTableGroup, 'assets/coffee_table.glb?v=2', 'table', 0, true, [0.3, 0, -0.35]);
+    swapWithBlenderGLB(cam1, 'assets/cinema_camera.glb?v=2', 'cam1', Math.PI);
+    swapWithBlenderGLB(cam2, 'assets/cinema_camera.glb?v=2', 'cam2', Math.PI);
+    swapWithBlenderGLB(cam3, 'assets/cinema_camera.glb?v=2', 'cam3', Math.PI);
+    swapWithBlenderGLB(lampGroup, 'assets/tripod_lamp.glb?v=2', 'lamp', 0);
+
     // Populate item selector dropdown
     const moveSelect = document.getElementById('move-select');
     MOVABLES.forEach((m) => {
@@ -2419,6 +2501,7 @@
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
+      composer.setSize(container.clientWidth, container.clientHeight);
     });
 
     const clock = new THREE.Clock();
@@ -2469,7 +2552,7 @@
       }
 
       controls.update();
-      renderer.render(scene, camera);
+      composer.render();
     }
     animate();
   </script>
