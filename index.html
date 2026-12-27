@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>movie tone · Interactive 3D Room Visit (16×12×8.1 ft Vadodara Studio)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --glass: rgba(255, 255, 255, 0.92);
+      --border: rgba(24, 24, 27, 0.12);
+      --ink: #18181B;
+      --muted: #52525B;
+      --amber: #B45309;
+      --xlr: #10B981;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141210;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* TOP LIGHT GLASS HUD */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .brand-card {
+      pointer-events: auto;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+      max-width: 420px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #EF4444;
+      box-shadow: 0 0 8px #EF4444;
+      display: inline-block;
+    }
+
+    .brand-card h1 {
+      margin: 2px 0 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-card p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .controls-right {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 8px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    /* BOTTOM WALKTHROUGH DOCK */
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .dock {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 7px 10px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.28);
+      max-width: 100%;
+    }
+
+    .sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(24, 24, 27, 0.14);
+      margin: 0 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(24, 24, 27, 0.14);
+      background: #FAF8F4;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover {
+      background: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .btn.active {
+      background: #18181B;
+      color: #FFFFFF;
+      border-color: #18181B;
+    }
+
+    .btn.active-amber {
+      background: #9A5B34;
+      color: #FFFFFF;
+      border-color: #9A5B34;
+    }
+
+    .btn.active-xlr {
+      background: #059669;
+      color: #FFFFFF;
+      border-color: #059669;
+    }
+
+    .walk-hint {
+      pointer-events: none;
+      background: rgba(24, 24, 27, 0.78);
+      color: #F4F4F5;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    /* INFO TOAST */
+    .room-badge {
+      position: fixed;
+      left: 14px;
+      bottom: 92px;
+      z-index: 18;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      max-width: 290px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .room-badge strong {
+      display: block;
+      color: var(--ink);
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    /* CUSTOMIZE DRAWER (Live Studio Modification) */
+    .custom-drawer {
+      position: fixed;
+      top: 118px;
+      right: 14px;
+      bottom: 86px;
+      width: 295px;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+      padding: 14px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .custom-drawer.open { display: flex; }
+
+    .cd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(24,24,27,0.1);
+      padding-bottom: 8px;
+    }
+    .cd-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .cd-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cd-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .swatch-btn {
+      appearance: none;
+      border: 2px solid transparent;
+      background: #F4F1EC;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .swatch-btn.active { border-color: #18181B; background: #FFFFFF; }
+    .sw-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.2);
+      display: inline-block;
+    }
+    .cd-input {
+      width: 100%;
+      border: 1px solid rgba(24,24,27,0.18);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      color: var(--ink);
+      background: #FFFFFF;
+    }
+    .cd-range {
+      width: 100%;
+      accent-color: #9A5B34;
+    }
+    .cd-toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    /* MOVE-FURNITURE FLOATING BAR */
+    .move-bar {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 26;
+      background: rgba(24, 24, 27, 0.94);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 7px 12px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      max-width: calc(100vw - 28px);
+    }
+    .move-bar.open { display: flex; }
+    .move-bar select {
+      background: #27272A;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .move-bar .mb-btn {
+      background: #FFFFFF;
+      color: #18181B;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .move-bar .mb-btn:hover { background: #FDE68A; }
+
+    @media (max-width: 820px) {
+      .room-badge { display: none; }
+      .custom-drawer { width: calc(100% - 28px); top: 110px; bottom: 96px; }
+      .brand-card { max-width: 100%; padding: 8px 10px; }
+      .brand-card h1 { font-size: 13px; }
+      .btn { font-size: 10.5px; padding: 5px 8px; }
+      .sep { display: none; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <!-- TOP HUD -->
+  <div class="hud-top">
+    <div class="brand-card">
+      <div class="eyebrow"><span class="live-dot"></span> ROOM VISIT · 16 × 12 × 8.1 FT VADODARA STUDIO</div>
+      <h1>movie tone · Real-World Interactive Walkthrough</h1>
+      <p>Cognac leather sofa &amp; armchairs · B&amp;W velvet curtains · 6×4 ft board · Audio-only table</p>
+    </div>
+
+    <div class="controls-right">
+      <button class="btn active" data-curtain="split">B&amp;W Split</button>
+      <button class="btn" data-curtain="blackBoard">Black + Board</button>
+      <button class="btn" data-curtain="black">Full Black</button>
+      <button class="btn" data-curtain="white">Full White</button>
+      <span class="sep"></span>
+      <button class="btn active" id="btn-cinema-light">4300K Cinema</button>
+      <button class="btn" id="btn-xray">X-Ray Wiring</button>
+      <span class="sep"></span>
+      <button class="btn" id="btn-move-mode">Move Everything</button>
+      <button class="btn active-amber" id="btn-customize">Customize Room</button>
+    </div>
+  </div>
+
+  <!-- FLOATING MOVE-EVERYTHING BAR -->
+  <div class="move-bar" id="move-bar">
+    <span id="move-label">Drag any item in 3D or pick:</span>
+    <select id="move-select"></select>
+    <button class="mb-btn" id="btn-rot-left">↺ -15°</button>
+    <button class="mb-btn" id="btn-rot-right">↻ +15°</button>
+    <button class="mb-btn" id="btn-elev-up">↑ Up</button>
+    <button class="mb-btn" id="btn-elev-down">↓ Down</button>
+    <button class="mb-btn" id="btn-move-done" style="background:#10B981;color:#fff;">Done</button>
+  </div>
+
+  <!-- LIVE CUSTOMIZE STUDIO DRAWER -->
+  <aside class="custom-drawer" id="custom-drawer">
+    <div class="cd-head">
+      <h3>Customize Your Studio Live</h3>
+      <button class="btn" id="btn-close-drawer" style="padding:3px 8px;font-size:11px;">Close</button>
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Smooth Curtain Sliders (Open As Much As You Want)</div>
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
+        <span>Hero Wall Curtain (Over Board)</span><strong id="val-hero-curtain" style="color:#18181B;">35% (Framed)</strong>
+      </div>
+      <input class="cd-range" id="range-hero-curtain" type="range" min="0" max="100" step="1" value="35" />
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;margin-top:4px;">
+        <span>AC Window Curtain (Near AC)</span><strong id="val-win-curtain" style="color:#18181B;">18% (Open)</strong>
+      </div>
+      <input class="cd-range" id="range-win-curtain" type="range" min="0" max="100" step="1" value="18" />
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Add / Remove Items Live</div>
+      <div class="swatch-row">
+        <button class="swatch-btn" id="btn-add-chair">+ Armchair</button>
+        <button class="swatch-btn" id="btn-add-cam">+ Camera</button>
+        <button class="swatch-btn" id="btn-add-plant">+ Plant</button>
+        <button class="swatch-btn" id="btn-del-sel" style="color:#B91C1C;">Delete Selected</button>
+      </div>
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Real Sunlight &amp; Time of Day (Vadodara)</div>
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
+        <span>Time of Day</span><strong id="val-time" style="color:#B45309;">5:30 PM · Golden Hour</strong>
+      </div>
+      <input class="cd-range" id="range-time" type="range" min="6" max="23" step="0.25" value="17.5" />
+      <div class="swatch-row">
+        <button class="swatch-btn" data-time="8">8 AM</button>
+        <button class="swatch-btn" data-time="13">1 PM</button>
+        <button class="swatch-btn active" data-time="17.5">5:30 PM</button>
+        <button class="swatch-btn" data-time="21">9 PM Night</button>
+      </div>
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;margin-top:4px;">
+        <span>Window Blackout Blind</span><span id="val-blind">0% Open</span>
+      </div>
+      <input class="cd-range" id="range-blind" type="range" min="0" max="100" step="5" value="0" />
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Studio Light Dimmers (Real Lighting Test)</div>
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
+        <span>4300K COB Softbox</span><span id="val-key-dim">100%</span>
+      </div>
+      <input class="cd-range" id="range-key-dim" type="range" min="0" max="100" step="5" value="100" />
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
+        <span>Corner Tripod Lamp</span><span id="val-lamp-dim">100%</span>
+      </div>
+      <input class="cd-range" id="range-lamp-dim" type="range" min="0" max="100" step="5" value="100" />
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Sofa &amp; Armchair Material</div>
+      <div class="swatch-row">
+        <button class="swatch-btn active" data-sofa="cognac"><span class="sw-dot" style="background:#9A572E"></span>Cognac</button>
+        <button class="swatch-btn" data-sofa="black"><span class="sw-dot" style="background:#1F2024"></span>Black</button>
+        <button class="swatch-btn" data-sofa="charcoal"><span class="sw-dot" style="background:#4B4D52"></span>Charcoal</button>
+        <button class="swatch-btn" data-sofa="cream"><span class="sw-dot" style="background:#E6DDD0"></span>Cream</button>
+        <button class="swatch-btn" data-sofa="olive"><span class="sw-dot" style="background:#4A5432"></span>Olive</button>
+      </div>
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Table Top Wood Finish</div>
+      <div class="swatch-row">
+        <button class="swatch-btn active" data-table="walnut"><span class="sw-dot" style="background:#6E472C"></span>Walnut</button>
+        <button class="swatch-btn" data-table="blackAsh"><span class="sw-dot" style="background:#232528"></span>Black Ash</button>
+        <button class="swatch-btn" data-table="whiteOak"><span class="sw-dot" style="background:#DED4C3"></span>White Oak</button>
+      </div>
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">6×4 ft Hero Board Text (Live Edit)</div>
+      <input class="cd-input" id="input-brand" type="text" value="movie tone" placeholder="Studio Name" />
+      <input class="cd-input" id="input-tagline" type="text" value="REAL PEOPLE  ·  REAL STORIES" placeholder="Tagline" />
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Live Position &amp; Camera Lens</div>
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
+        <span>Sofa Depth</span><span id="val-sofa-z">Default</span>
+      </div>
+      <input class="cd-range" id="range-sofa-z" type="range" min="-1.2" max="0.9" step="0.1" value="0" />
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
+        <span>Table Shift (Left / Right)</span><span id="val-table-x">0.0 ft</span>
+      </div>
+      <input class="cd-range" id="range-table-x" type="range" min="-1.5" max="1.5" step="0.1" value="0" />
+      <div style="font-size:11px;color:#52525B;display:flex;justify-content:space-between;">
+        <span>Camera Lens FOV</span><span id="val-fov">50° (16–20mm)</span>
+      </div>
+      <input class="cd-range" id="range-fov" type="range" min="32" max="68" step="1" value="50" />
+    </div>
+
+    <div class="cd-group">
+      <div class="cd-label">Elements &amp; Decor Toggles</div>
+      <div class="cd-toggle-grid">
+        <button class="btn active" id="tog-window">Window Glow</button>
+        <button class="btn" id="tog-win-curtain">AC Window Curtain</button>
+        <button class="btn active" id="tog-shelf">Hero Shelf</button>
+        <button class="btn active" id="tog-lamp">Tripod Lamp</button>
+        <button class="btn active" id="tog-cams">Camera Rigs</button>
+        <button class="btn active" id="tog-slats">Walnut Slats</button>
+        <button class="btn active" id="tog-halo">Board Glow</button>
+      </div>
+    </div>
+
+    <div class="cd-group" style="flex-direction:row;gap:6px;margin-top:4px;">
+      <button class="btn active" id="btn-snapshot" style="flex:1;justify-content:center;">Save PNG Photo</button>
+      <button class="btn" id="btn-reset" style="justify-content:center;">Reset</button>
+    </div>
+  </aside>
+
+  <!-- CURRENT VIEW DESCRIPTION -->
+  <div class="room-badge" id="view-note">
+    <strong>Hero Mockup View</strong>
+    Exact 16×12×8.1 ft proportions with Cognac leather sofa, curved armchairs, B&amp;W velvet curtains, 6×4 ft backlit board, overhead gridded softbox, and cinema camera rig.
+  </div>
+
+  <!-- BOTTOM WALKTHROUGH DOCK -->
+  <div class="hud-bottom">
+    <div class="walk-hint">Drag to look around · Scroll to zoom · WASD / Arrow Keys to walk inside the room</div>
+    <div class="dock">
+      <button class="btn active" data-stop="hero">1. Hero Mockup</button>
+      <button class="btn" data-stop="entry">2. Entry Walk-In</button>
+      <button class="btn" data-stop="sofa">3. Sofa POV</button>
+      <button class="btn" data-stop="host">4. Host POV</button>
+      <button class="btn" data-stop="cam1">Cam 1 (16mm)</button>
+      <button class="btn" data-stop="cam2">Cam 2 (30mm)</button>
+      <button class="btn" data-stop="cam3">Cam 3 (30mm)</button>
+      <button class="btn" data-stop="operator">Operator Desk</button>
+      <button class="btn" data-stop="plan">Top Plan</button>
+      <span class="sep"></span>
+      <button class="btn" id="btn-tour">Auto Tour</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+    // =========================================================================
+    // COORDINATE SYSTEM: 1 unit = 1 foot
+    // Room: 16 ft (X: -8 to +8) × 12 ft (Z: -6 to +6) × 8.1 ft (Y: 0 to 8.1)
+    // Wall 1 (Hero Wall, 16 ft): Z = -6 (Backlit 6×4 ft 'movie tone' board + B&W velvet curtains)
+    // Wall 2 (Window Wall, 12 ft): X = +8 (Sliding window + 2.0T AC + vintage posters + corner lamp)
+    // Wall 3 (Acoustic Side Wall, 12 ft): X = -8 (Charcoal acoustic panels + floating walnut shelf + props)
+    // Wall 4 (Entry Wall, 16 ft): Z = +6 (Teak acoustic door + Studio DB + Operator Desk)
+    // Wait: let's match Movie_Tone_Ultimate_All_Modules_Hero.jpg orientation!
+    // In Hero.jpg:
+    //   - Left wall = Hero Wall (Black & White velvet curtains + 6×4 ft 'movie tone' board) -> X = -8? Or Z = -6!
+    //   Let's put Hero Wall at Z = -6 (16 ft wide), Window Wall at X = +8 (12 ft), Acoustic/Shelf Wall at X = -8?
+    //   Wait: in Hero.jpg, looking from Entry corner: Hero Wall is on the LEFT, Window+AC is straight ahead, Sofa + Shelf is on the RIGHT!
+    //   That works PERFECTLY with:
+    //     Hero Wall (16 ft): Z = -6
+    //     Window + AC Wall (12 ft): X = +8
+    //     Acoustic + Shelf + Sofa side (16 ft / 12 ft): Wait — if camera is at (-5.5, 4.4, 4.8) looking toward (+2.2, 3.3, -1.8), then:
+    //       LEFT of frame = Hero Wall (Z = -6) with curtains & 'movie tone' board!
+    //       CENTER-BACK of frame = Window Wall (X = +8) with warm window, posters & AC!
+    //       RIGHT of frame = Entry/Right side (Z = +6) with Cognac 3-Seater Sofa + Acoustic felt wall + Floating Shelf!
+    //   YES!! That matches the EXACT real-room 16×12 geometry AND the EXACT Hero Mockup composition!
+    // =========================================================================
+
+    const ROOM_L = 16; // X: -8 to +8
+    const ROOM_W = 12; // Z: -6 to +6
+    const ROOM_H = 8.1;
+
+    const container = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#14110F');
+
+    const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 120);
+    camera.position.set(-5.8, 4.2, 3.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.96;
+    renderer.physicallyCorrectLights = true;
+    container.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.18;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 0.4;
+    controls.maxDistance = 24;
+    controls.target.set(1.6, 3.1, -1.4);
+    controls.update();
+
+    // =========================================================================
+    // PROCEDURAL TEXTURES (Leather, Walnut, Acoustic Rug, Hero Board, Posters, Monitor)
+    // =========================================================================
+    function makeWoodTex(base, dark, light, repX = 2, repY = 2) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 280; i++) {
+        const y = (i / 280) * 512;
+        ctx.strokeStyle = i % 3 === 0 ? light : dark;
+        ctx.globalAlpha = 0.12 + Math.random() * 0.14;
+        ctx.lineWidth = 0.8 + Math.random() * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(180, y + (Math.random() - 0.5) * 9, 340, y - (Math.random() - 0.5) * 9, 512, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repX, repY);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makeLeatherTex(base, dark, hi) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = base; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 5000; i++) {
+        ctx.fillStyle = i % 2 === 0 ? dark : hi;
+        ctx.globalAlpha = 0.06;
+        ctx.beginPath();
+        ctx.arc(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(3, 3);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makeRugTex() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#4B4743'; ctx.fillRect(0, 0, 512, 512);
+      // Distressed modern charcoal-beige studio rug pattern
+      for (let i = 0; i < 65; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#6E6861' : '#322F2C';
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(Math.random() * 480, Math.random() * 480, 20 + Math.random() * 90, 12 + Math.random() * 60);
+      }
+      for (let y = 0; y < 512; y += 3) {
+        ctx.fillStyle = y % 6 === 0 ? '#272523' : '#7E7870';
+        ctx.globalAlpha = 0.14;
+        ctx.fillRect(0, y, 512, 1);
+      }
+      ctx.globalAlpha = 1;
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(2, 2);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makeHeroBoardTex(brandText = 'movie tone', taglineText = 'REAL PEOPLE  ·  REAL STORIES') {
+      const c = document.createElement('canvas');
+      c.width = 1200; c.height = 800;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#111113';
+      ctx.fillRect(0, 0, 1200, 800);
+
+      // Subtle warm radial glow behind logo
+      const g = ctx.createRadialGradient(600, 390, 40, 600, 390, 460);
+      g.addColorStop(0, 'rgba(255, 195, 110, 0.20)');
+      g.addColorStop(1, 'rgba(17, 17, 19, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1200, 800);
+
+      // Vintage cinema camera icon (warm glowing amber/cream)
+      ctx.save();
+      ctx.strokeStyle = '#FFF4DC';
+      ctx.shadowColor = '#FFAE42';
+      ctx.shadowBlur = 24;
+      ctx.lineWidth = 10;
+      ctx.lineJoin = 'round';
+      // Two film reels
+      ctx.beginPath(); ctx.arc(545, 205, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(652, 205, 42, 0, Math.PI * 2); ctx.stroke();
+      // Camera body
+      ctx.strokeRect(520, 260, 155, 88);
+      // Lens cone
+      ctx.beginPath();
+      ctx.moveTo(675, 282); ctx.lineTo(728, 264); ctx.lineTo(728, 344); ctx.lineTo(675, 326);
+      ctx.closePath(); ctx.stroke();
+      // Tripod legs
+      ctx.beginPath();
+      ctx.moveTo(595, 348); ctx.lineTo(565, 385);
+      ctx.moveTo(595, 348); ctx.lineTo(625, 385);
+      ctx.stroke();
+
+      // Main brand lettering
+      ctx.fillStyle = '#FFF9EE';
+      ctx.font = '800 124px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#FFAA3B';
+      ctx.shadowBlur = 28;
+      ctx.fillText(brandText || 'movie tone', 600, 515);
+
+      ctx.shadowBlur = 12;
+      ctx.font = '600 42px Inter, sans-serif';
+      ctx.fillStyle = '#FDE6BD';
+      ctx.fillText('P O D C A S T   S T U D I O', 600, 585);
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(253, 230, 189, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(390, 622); ctx.lineTo(810, 622); ctx.stroke();
+
+      ctx.font = '600 28px JetBrains Mono, monospace';
+      ctx.fillStyle = '#D6C7B2';
+      ctx.fillText(taglineText || 'REAL PEOPLE  ·  REAL STORIES', 600, 672);
+      ctx.restore();
+
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makePosterTex(variant) {
+      const c = document.createElement('canvas');
+      c.width = 400; c.height = 540;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#F2E5CE'; ctx.fillRect(0, 0, 400, 540);
+      // Warm mid-century cinema geometric accent
+      ctx.fillStyle = variant === 1 ? '#C26A2D' : '#9A4824';
+      ctx.beginPath(); ctx.arc(200, 260, 130, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E1A17';
+      if (variant === 1) {
+        // Film reel graphic
+        ctx.beginPath(); ctx.arc(200, 240, 88, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#F2E5CE';
+        for (let a = 0; a < 5; a++) {
+          const ang = (a / 5) * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(200 + Math.cos(ang) * 44, 240 + Math.sin(ang) * 44, 20, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(200, 240, 14, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Tripod camera silhouette
+        ctx.fillRect(140, 175, 110, 74);
+        ctx.beginPath(); ctx.arc(165, 145, 32, 0, Math.PI * 2); ctx.arc(225, 145, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1E1A17'; ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(195, 249); ctx.lineTo(135, 420);
+        ctx.moveTo(195, 249); ctx.lineTo(195, 425);
+        ctx.moveTo(195, 249); ctx.lineTo(255, 420);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#1E1A17';
+      ctx.font = '700 22px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(variant === 1 ? 'CINEMA SOUND' : 'ON AIR · 4K', 200, 488);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makeLightboxTex() {
+      const c = document.createElement('canvas');
+      c.width = 420; c.height = 170;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFF9EE'; ctx.fillRect(0, 0, 420, 170);
+      ctx.strokeStyle = '#18181B'; ctx.lineWidth = 12; ctx.strokeRect(6, 6, 408, 158);
+      ctx.fillStyle = '#18181B';
+      ctx.font = '800 38px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NOW FILMING', 210, 74);
+      ctx.font = '800 44px JetBrains Mono, monospace';
+      ctx.fillText('· EP. 01 ·', 210, 134);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makeMonitorTex() {
+      const c = document.createElement('canvas');
+      c.width = 480; c.height = 270;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1D1815'; ctx.fillRect(0, 0, 480, 270);
+      // Warm simulated studio frame
+      ctx.fillStyle = '#7C4B28'; ctx.fillRect(105, 135, 110, 80); ctx.fillRect(265, 135, 110, 80);
+      ctx.fillStyle = '#FFF2D6'; ctx.font = '700 26px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('movie tone', 240, 92);
+      // REC tally & audio bars
+      ctx.fillStyle = '#EF4444'; ctx.beginPath(); ctx.arc(32, 26, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 14px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+      ctx.fillText('REC 4K 25p  1/50  4300K', 48, 31);
+      ctx.fillStyle = '#10B981'; ctx.fillRect(24, 240, 180, 8);
+      ctx.fillStyle = '#F59E0B'; ctx.fillRect(204, 240, 42, 8);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    // =========================================================================
+    // MATERIALS
+    // =========================================================================
+    function makeBumpTex(scale = 2, contrast = 35) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 9000; i++) {
+        const v = 128 + Math.round((Math.random() - 0.5) * contrast * 2);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 2.5, 1 + Math.random() * 2.5);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(scale, scale);
+      return t;
+    }
+
+    const leatherBump = makeBumpTex(4, 42);
+    const fabricBump = makeBumpTex(6, 55);
+    const woodBump = makeBumpTex(3, 28);
+
+    const walnutTex = makeWoodTex('#4F301B', '#331D0E', '#674025', 2, 2);
+    const blackAshTex = makeWoodTex('#1A1B1E', '#101113', '#282A2F', 2, 2);
+    const whiteOakTex = makeWoodTex('#D8CEBC', '#BEB098', '#E8E0D1', 2, 2);
+    const cognacTex = makeLeatherTex('#6E3B1B', '#4A240E', '#8C5029');
+
+    const SOFA_TEXTURES = {
+      cognac:   { tex: cognacTex, rough: 0.48, clearcoat: 0.16 },
+      black:    { tex: makeLeatherTex('#191B1F', '#0E0F12', '#282B31'), rough: 0.44, clearcoat: 0.18 },
+      charcoal: { tex: makeLeatherTex('#3C3E44', '#2A2C30', '#4E5158'), rough: 0.88, clearcoat: 0.0 },
+      cream:    { tex: makeLeatherTex('#DFD5C3', '#C6BAA4', '#ECE5D8'), rough: 0.92, clearcoat: 0.0 },
+      olive:    { tex: makeLeatherTex('#3E482A', '#2B331C', '#525E38'), rough: 0.84, clearcoat: 0.0 }
+    };
+
+    const TABLE_TEXTURES = {
+      walnut: walnutTex,
+      blackAsh: blackAshTex,
+      whiteOak: whiteOakTex
+    };
+
+    const tableTopMat = new THREE.MeshPhysicalMaterial({
+      map: walnutTex,
+      bumpMap: woodBump,
+      bumpScale: 0.015,
+      roughness: 0.76,
+      metalness: 0.02,
+      clearcoat: 0
+    });
+
+    const cognacLeatherMat = new THREE.MeshPhysicalMaterial({
+      map: cognacTex,
+      bumpMap: leatherBump,
+      bumpScale: 0.022,
+      roughness: 0.48,
+      metalness: 0.02,
+      clearcoat: 0.16,
+      clearcoatRoughness: 0.52
+    });
+    const walnutMat = new THREE.MeshPhysicalMaterial({
+      map: walnutTex,
+      bumpMap: woodBump,
+      bumpScale: 0.015,
+      roughness: 0.78,
+      metalness: 0.02,
+      clearcoat: 0
+    });
+    const blackAshMat = new THREE.MeshPhysicalMaterial({
+      map: blackAshTex,
+      bumpMap: woodBump,
+      bumpScale: 0.015,
+      roughness: 0.80,
+      metalness: 0.02,
+      clearcoat: 0
+    });
+    const charcoalFeltMat = new THREE.MeshStandardMaterial({ color: 0x1D1D20, bumpMap: fabricBump, bumpScale: 0.025, roughness: 0.96 });
+    const plasterWarmMat = new THREE.MeshStandardMaterial({ color: 0xD6C7AE, bumpMap: fabricBump, bumpScale: 0.012, roughness: 0.92 });
+    const ceilingMat = new THREE.MeshStandardMaterial({ color: 0x171615, bumpMap: fabricBump, bumpScale: 0.02, roughness: 0.94 });
+    const floorTileMat = new THREE.MeshStandardMaterial({ color: 0x2B2927, bumpMap: woodBump, bumpScale: 0.01, roughness: 0.65, metalness: 0.06 });
+    const matteMetalMat = new THREE.MeshStandardMaterial({ color: 0x16171A, roughness: 0.42, metalness: 0.72 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xC69749, roughness: 0.30, metalness: 0.85 });
+    const creamPillowMat = new THREE.MeshStandardMaterial({ color: 0xDDD3C2, bumpMap: fabricBump, bumpScale: 0.035, roughness: 0.96 });
+    const olivePillowMat = new THREE.MeshStandardMaterial({ color: 0x3E4728, bumpMap: fabricBump, bumpScale: 0.028, roughness: 0.92 });
+    const darkPillowMat = new THREE.MeshStandardMaterial({ color: 0x1A1B1E, bumpMap: fabricBump, bumpScale: 0.028, roughness: 0.95 });
+    const velvetBlackMat = new THREE.MeshStandardMaterial({ color: 0x111214, bumpMap: fabricBump, bumpScale: 0.02, roughness: 0.96 });
+    const velvetWhiteMat = new THREE.MeshStandardMaterial({ color: 0xEDEAE2, bumpMap: fabricBump, bumpScale: 0.02, roughness: 0.93 });
+    const xlrGreenMat = new THREE.MeshStandardMaterial({ color: 0x10B981, emissive: 0x059669, emissiveIntensity: 0.55, roughness: 0.4 });
+    const acRedMat = new THREE.MeshStandardMaterial({ color: 0xEF4444, emissive: 0xB91C1C, emissiveIntensity: 0.45, roughness: 0.4 });
+    const upsBlueMat = new THREE.MeshStandardMaterial({ color: 0x3B82F6, emissive: 0x1D4ED8, emissiveIntensity: 0.45, roughness: 0.4 });
+
+    // =========================================================================
+    // 1. ROOM SHELL (16 × 12 × 8.1 ft)
+    // =========================================================================
+    const roomShell = new THREE.Group();
+    scene.add(roomShell);
+
+    // Floor
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_L, ROOM_W), floorTileMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    roomShell.add(floor);
+
+    // Acoustic Rug (10 × 7.5 ft)
+    const rug = new THREE.Mesh(
+      new THREE.BoxGeometry(10.2, 0.04, 7.6),
+      new THREE.MeshStandardMaterial({ map: makeRugTex(), roughness: 0.96 })
+    );
+    rug.position.set(0.4, 0.02, -0.2);
+    rug.receiveShadow = true;
+    roomShell.add(rug);
+
+    // Ceiling (8.1 ft dark acoustic 2×2 grid — grouped so Top Plan hides cleanly)
+    const ceilingGroup = new THREE.Group();
+    roomShell.add(ceilingGroup);
+
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_L, ROOM_W), ceilingMat);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = ROOM_H;
+    ceilingGroup.add(ceiling);
+
+    // Ceiling 2×2 T-bar grid lines
+    const gridBarMat = new THREE.MeshStandardMaterial({ color: 0x121213, roughness: 0.7 });
+    for (let x = -6; x <= 6; x += 2) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, ROOM_W), gridBarMat);
+      b.position.set(x, ROOM_H - 0.02, 0);
+      ceilingGroup.add(b);
+    }
+    for (let z = -4; z <= 4; z += 2) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(ROOM_L, 0.04, 0.05), gridBarMat);
+      b.position.set(0, ROOM_H - 0.02, z);
+      ceilingGroup.add(b);
+    }
+
+    // Walls (Backside hidden when looking from outside top plan, DoubleSide for interior)
+    const wall1 = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_L, ROOM_H), charcoalFeltMat);
+    wall1.position.set(0, ROOM_H / 2, -ROOM_W / 2);
+    wall1.receiveShadow = true;
+    roomShell.add(wall1);
+
+    // Wall 2 (Window Wall, X = +8, 12 ft wide)
+    const wall2 = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), plasterWarmMat);
+    wall2.rotation.y = -Math.PI / 2;
+    wall2.position.set(ROOM_L / 2, ROOM_H / 2, 0);
+    wall2.receiveShadow = true;
+    roomShell.add(wall2);
+
+    // Lower charcoal acoustic wainscot on Wall 2
+    const wall2Wainscot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.7, ROOM_W), charcoalFeltMat);
+    wall2Wainscot.position.set(ROOM_L / 2 - 0.04, 1.35, 0);
+    roomShell.add(wall2Wainscot);
+
+    // Upper walnut AC bulkhead fascia on Wall 2
+    const acBulkhead = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.85, ROOM_W), walnutMat);
+    acBulkhead.position.set(ROOM_L / 2 - 0.09, ROOM_H - 0.92, 0);
+    roomShell.add(acBulkhead);
+
+    // Warm backlit window panel on Wall 2 (center, 4.6 ft W × 3.5 ft H)
+    const winGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xFFBC72,
+      emissive: 0xF59E42,
+      emissiveIntensity: 0.72,
+      roughness: 0.7
+    });
+    const winPanel = new THREE.Mesh(new THREE.BoxGeometry(0.10, 3.6, 4.5), winGlowMat);
+    winPanel.position.set(ROOM_L / 2 - 0.06, 4.5, -0.2);
+    roomShell.add(winPanel);
+
+    // Movable Matte-Black Window Blackout Blind (slides down from top of window!)
+    const blindMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 3.65, 4.52),
+      new THREE.MeshStandardMaterial({ color: 0x16171A, roughness: 0.94 })
+    );
+    blindMesh.position.set(ROOM_L / 2 - 0.10, 6.32, -0.2);
+    blindMesh.scale.y = 0.001;
+    roomShell.add(blindMesh);
+
+    // Window black mullions
+    [-2.25, -0.75, 0.75, 2.25].forEach((mz) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.65, 0.08), matteMetalMat);
+      m.position.set(ROOM_L / 2 - 0.08, 4.5, -0.2 + mz);
+      roomShell.add(m);
+    });
+    // Smooth Sliding Window Curtains near AC (Wall 2, Z = -2.85 to +2.45, total span 5.3 ft)
+    // Left half anchored at Z = -2.85 (grows toward -0.2); Right half anchored at Z = +2.45 (grows toward -0.2)
+    const winLeftCurtainGroup = new THREE.Group();
+    const winRightCurtainGroup = new THREE.Group();
+    const winSideDrapes = [];
+    const winCenterDrapes = [];
+
+    for (let p = 0; p < 14; p++) {
+      const mL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 5.2, 10), velvetBlackMat);
+      mL.scale.set(0.65, 1, 1);
+      mL.position.set(0, 3.65, (p / 13) * 2.65);
+      winLeftCurtainGroup.add(mL);
+      winSideDrapes.push(mL);
+
+      const mR = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 5.2, 10), velvetBlackMat);
+      mR.scale.set(0.65, 1, 1);
+      mR.position.set(0, 3.65, -(p / 13) * 2.65);
+      winRightCurtainGroup.add(mR);
+      winCenterDrapes.push(mR);
+    }
+    winLeftCurtainGroup.position.set(ROOM_L / 2 - 0.19, 0, -2.85);
+    winRightCurtainGroup.position.set(ROOM_L / 2 - 0.19, 0, 2.45);
+    roomShell.add(winLeftCurtainGroup, winRightCurtainGroup);
+    const winCenterCurtainGroup = winRightCurtainGroup; // alias for legacy compatibility
+
+    // 2.0T Quiet Inverter AC (matte walnut wrapped — grouped so it can be moved!)
+    const acGroup = new THREE.Group();
+    const acUnit = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.92, 3.4), walnutMat);
+    acUnit.castShadow = true;
+    acGroup.add(acUnit);
+    const acVane = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 3.1), matteMetalMat);
+    acVane.position.set(-0.37, -0.33, 0);
+    acGroup.add(acVane);
+    acGroup.position.set(ROOM_L / 2 - 0.48, 6.95, -0.2);
+    roomShell.add(acGroup);
+
+    // 2 Framed Vintage Cinema Posters flanking window on Wall 2 (grouped so each can be moved!)
+    const posterGroups = [];
+    [[-4.1, 1], [3.8, 2]].forEach(([pz, v]) => {
+      const pg = new THREE.Group();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 1.8), matteMetalMat);
+      pg.add(frame);
+      const art = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.62, 2.22),
+        new THREE.MeshStandardMaterial({ map: makePosterTex(v), roughness: 0.7 })
+      );
+      art.rotation.y = -Math.PI / 2;
+      art.position.set(-0.05, 0, 0);
+      pg.add(art);
+      pg.position.set(ROOM_L / 2 - 0.05, 4.65, pz);
+      roomShell.add(pg);
+      posterGroups.push(pg);
+    });
+
+    // Wall 4 (Right/Sofa/Entry Wall, Z = +6, 16 ft wide) — Charcoal acoustic tiles + floating shelf + entry door
+    const wall4 = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_L, ROOM_H), charcoalFeltMat);
+    wall4.rotation.y = Math.PI;
+    wall4.position.set(0, ROOM_H / 2, ROOM_W / 2);
+    wall4.receiveShadow = true;
+    roomShell.add(wall4);
+
+    // Acoustic tile grid seams on Wall 4
+    for (let x = -6; x <= 6; x += 2) {
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.03, ROOM_H, 0.03), gridBarMat);
+      seam.position.set(x, ROOM_H / 2, ROOM_W / 2 - 0.02);
+      roomShell.add(seam);
+    }
+
+    // Floating Walnut Hero Shelf on Wall 4 (above sofa) + Props (grouped for live toggle)
+    const shelfGroup = new THREE.Group();
+    roomShell.add(shelfGroup);
+
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 0.72), walnutMat);
+    shelf.position.set(2.8, 5.15, ROOM_W / 2 - 0.38);
+    shelf.castShadow = true;
+    shelfGroup.add(shelf);
+    // Warm LED strip under shelf
+    const shelfLed = new THREE.Mesh(
+      new THREE.BoxGeometry(4.1, 0.04, 0.05),
+      new THREE.MeshBasicMaterial({ color: 0xFFD28A })
+    );
+    shelfLed.position.set(2.8, 5.06, ROOM_W / 2 - 0.16);
+    shelfGroup.add(shelfLed);
+
+    // Lightbox "NOW FILMING · EP. 01"
+    const lightbox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.35, 0.56, 0.22),
+      [matteMetalMat, matteMetalMat, matteMetalMat, matteMetalMat, matteMetalMat,
+       new THREE.MeshBasicMaterial({ map: makeLightboxTex() })]
+    );
+    lightbox.position.set(1.5, 5.50, ROOM_W / 2 - 0.34);
+    shelfGroup.add(lightbox);
+
+    // Clapperboard prop on shelf
+    const clapper = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.68, 0.06), matteMetalMat);
+    clapper.position.set(2.9, 5.56, ROOM_W / 2 - 0.36);
+    clapper.rotation.y = -0.18;
+    shelfGroup.add(clapper);
+    const clapperTop = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.12, 0.07), velvetWhiteMat);
+    clapperTop.position.set(2.9, 5.95, ROOM_W / 2 - 0.36);
+    clapperTop.rotation.z = 0.18;
+    shelfGroup.add(clapperTop);
+
+    // Vintage camera prop on shelf
+    const propCam = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.42, 0.36), matteMetalMat);
+    propCam.position.set(4.1, 5.44, ROOM_W / 2 - 0.36);
+    shelfGroup.add(propCam);
+    [3.95, 4.25].forEach((rx) => {
+      const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 16), matteMetalMat);
+      reel.rotation.x = Math.PI / 2;
+      reel.position.set(rx, 5.78, ROOM_W / 2 - 0.36);
+      shelfGroup.add(reel);
+    });
+
+    // Sealed Solid-Core Teak Entry Door on Wall 4 (far left, x = -5.6) + Studio DB Box
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 7.1, 0.18), walnutMat);
+    doorFrame.position.set(-5.6, 3.55, ROOM_W / 2 - 0.08);
+    roomShell.add(doorFrame);
+    const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.18), brassMat);
+    doorHandle.position.set(-4.35, 3.3, ROOM_W / 2 - 0.22);
+    roomShell.add(doorHandle);
+
+    // Studio Main DB Box (3-RCBO) left of entry door (5 ft high)
+    const dbBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.35, 0.26), new THREE.MeshStandardMaterial({ color: 0xD4D4D8, roughness: 0.45, metalness: 0.3 }));
+    dbBox.position.set(-7.1, 5.0, ROOM_W / 2 - 0.14);
+    roomShell.add(dbBox);
+
+    // Wall 3 (Left / Operator Wall, X = -8, 12 ft wide)
+    const wall3 = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), charcoalFeltMat);
+    wall3.rotation.y = Math.PI / 2;
+    wall3.position.set(-ROOM_L / 2, ROOM_H / 2, 0);
+    wall3.receiveShadow = true;
+    roomShell.add(wall3);
+
+    // =========================================================================
+    // 2. HERO WALL (WALL 1 · Z = -6): 6×4 FT BOARD + B&W VELVET CURTAINS
+    // =========================================================================
+    // 6×4 ft Matte Black Hero Board (grouped with halo so it can be moved!)
+    const heroBoardGroup = new THREE.Group();
+    const heroBoardFaceMat = new THREE.MeshBasicMaterial({ map: makeHeroBoardTex() });
+    const heroBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(6.0, 4.0, 0.16),
+      [matteMetalMat, matteMetalMat, matteMetalMat, matteMetalMat,
+       heroBoardFaceMat, matteMetalMat]
+    );
+    heroBoard.position.set(0, 0, 0.09);
+    heroBoardGroup.add(heroBoard);
+
+    // Warm golden perimeter backlight behind 6×4 ft board
+    const boardHalo = new THREE.Mesh(
+      new THREE.BoxGeometry(6.16, 4.16, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0xFFB85C })
+    );
+    heroBoardGroup.add(boardHalo);
+    heroBoardGroup.position.set(-0.2, 4.55, -ROOM_W / 2 + 0.05);
+    roomShell.add(heroBoardGroup);
+
+    // Warm walnut slats below/beside board (grouped for toggle)
+    const slatsGroup = new THREE.Group();
+    roomShell.add(slatsGroup);
+    for (let sx = -3.1; sx <= 2.7; sx += 0.26) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.4, 0.09), walnutMat);
+      slat.position.set(sx, 1.25, -ROOM_W / 2 + 0.08);
+      slatsGroup.add(slat);
+    }
+
+    // Smooth Sliding Black & White Velvet Curtains on Wall 1 (0% fully open -> 100% closed across entire 16 ft wall!)
+    // Left half anchored at x = -7.9 (grows right toward x = 0); Right half anchored at x = +7.9 (grows left toward x = 0)
+    const curtainLeftGroup = new THREE.Group();
+    const curtainRightGroup = new THREE.Group();
+    const curtainCenterBlackout = new THREE.Group();
+    scene.add(curtainLeftGroup, curtainRightGroup, curtainCenterBlackout);
+
+    const curtainMeshesLeft = [];
+    const curtainMeshesRight = [];
+    const curtainMeshesCenter = [];
+
+    for (let i = 0; i < 24; i++) {
+      const mL = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, ROOM_H - 0.15, 12), velvetBlackMat);
+      mL.scale.set(1, 1, 0.65);
+      mL.position.set((i / 23) * 7.9, (ROOM_H - 0.15) / 2, 0);
+      mL.castShadow = true;
+      curtainLeftGroup.add(mL);
+      curtainMeshesLeft.push(mL);
+
+      const mR = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, ROOM_H - 0.15, 12), velvetWhiteMat);
+      mR.scale.set(1, 1, 0.65);
+      mR.position.set(-(i / 23) * 7.9, (ROOM_H - 0.15) / 2, 0);
+      mR.castShadow = true;
+      curtainRightGroup.add(mR);
+      curtainMeshesRight.push(mR);
+    }
+    curtainLeftGroup.position.set(-7.9, 0, -ROOM_W / 2 + 0.36);
+    curtainRightGroup.position.set(7.9, 0, -ROOM_W / 2 + 0.36);
+    curtainCenterBlackout.visible = false;
+
+    // =========================================================================
+    // 3. REAL FURNITURE BUILDERS (Cognac Leather Sofa & Curved Armchairs)
+    // =========================================================================
+    function buildCognacArmchair() {
+      const g = new THREE.Group();
+      // Tapered matte-black legs (splayed slightly like real designer chairs)
+      [[-0.82, -0.74, -0.08, -0.08], [0.82, -0.74, 0.08, -0.08], [-0.82, 0.74, -0.08, 0.08], [0.82, 0.74, 0.08, 0.08]].forEach(([lx, lz, rz, rx]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.032, 0.92, 12), matteMetalMat);
+        leg.position.set(lx, 0.44, lz);
+        leg.rotation.set(rx, 0, -rz);
+        leg.castShadow = true;
+        g.add(leg);
+      });
+      // Softly sculpted rounded base + plush seat cushion
+      const seatBase = new THREE.Mesh(new RoundedBoxGeometry(2.15, 0.34, 2.05, 5, 0.12), cognacLeatherMat);
+      seatBase.position.set(0, 1.0, 0);
+      seatBase.castShadow = true; seatBase.receiveShadow = true;
+      g.add(seatBase);
+
+      const cushion = new THREE.Mesh(new RoundedBoxGeometry(1.78, 0.36, 1.85, 5, 0.14), cognacLeatherMat);
+      cushion.position.set(0, 1.32, 0.08);
+      cushion.castShadow = true; cushion.receiveShadow = true;
+      g.add(cushion);
+
+      // Sculpted rounded backrest
+      const back = new THREE.Mesh(new RoundedBoxGeometry(2.10, 1.50, 0.42, 6, 0.16), cognacLeatherMat);
+      back.position.set(0, 1.98, -0.82);
+      back.rotation.x = -0.12;
+      back.castShadow = true; back.receiveShadow = true;
+      g.add(back);
+
+      // Rounded wrap-around leather armrests
+      [-0.94, 0.94].forEach((ax) => {
+        const arm = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.90, 1.94, 5, 0.13), cognacLeatherMat);
+        arm.position.set(ax, 1.60, -0.02);
+        arm.castShadow = true; arm.receiveShadow = true;
+        g.add(arm);
+      });
+
+      // Soft rounded charcoal lumbar pillow
+      const pillow = new THREE.Mesh(new RoundedBoxGeometry(1.12, 0.70, 0.32, 5, 0.13), darkPillowMat);
+      pillow.position.set(0, 1.78, -0.45);
+      pillow.rotation.x = -0.22;
+      pillow.castShadow = true;
+      g.add(pillow);
+
+      return g;
+    }
+
+    function buildCognacSofa() {
+      const g = new THREE.Group();
+      const sofaW = 6.2;
+      // 4 dark legs
+      [[-2.85, -1.0], [2.85, -1.0], [-2.85, 1.0], [2.85, 1.0]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.04, 0.55, 12), matteMetalMat);
+        leg.position.set(lx, 0.275, lz);
+        g.add(leg);
+      });
+      // Lower sofa plinth (rounded)
+      const base = new THREE.Mesh(new RoundedBoxGeometry(sofaW, 0.52, 2.55, 5, 0.12), cognacLeatherMat);
+      base.position.set(0, 0.80, 0);
+      base.castShadow = true; base.receiveShadow = true;
+      g.add(base);
+
+      // 3 plush rounded leather seat & back cushions
+      [-1.85, 0, 1.85].forEach((cx) => {
+        const c = new THREE.Mesh(new RoundedBoxGeometry(1.80, 0.44, 2.16, 5, 0.15), cognacLeatherMat);
+        c.position.set(cx, 1.24, 0.14);
+        c.castShadow = true; c.receiveShadow = true;
+        g.add(c);
+        const bc = new THREE.Mesh(new RoundedBoxGeometry(1.80, 1.18, 0.48, 5, 0.16), cognacLeatherMat);
+        bc.position.set(cx, 1.92, -0.86);
+        bc.rotation.x = -0.15;
+        bc.castShadow = true; bc.receiveShadow = true;
+        g.add(bc);
+      });
+
+      // Back frame
+      const backFrame = new THREE.Mesh(new RoundedBoxGeometry(sofaW, 1.65, 0.38, 5, 0.14), cognacLeatherMat);
+      backFrame.position.set(0, 1.72, -1.16);
+      backFrame.castShadow = true;
+      g.add(backFrame);
+
+      // Wide sculpted rounded armrests
+      [-2.94, 2.94].forEach((ax) => {
+        const arm = new THREE.Mesh(new RoundedBoxGeometry(0.48, 1.20, 2.52, 5, 0.16), cognacLeatherMat);
+        arm.position.set(ax, 1.48, 0);
+        arm.castShadow = true; arm.receiveShadow = true;
+        g.add(arm);
+      });
+
+      // 3 Soft Rounded Throw Pillows (Cream bouclé, Olive velvet, Charcoal — exact Hero.jpg!)
+      const p1 = new THREE.Mesh(new RoundedBoxGeometry(1.06, 0.94, 0.34, 5, 0.14), creamPillowMat);
+      p1.position.set(2.15, 1.88, -0.45); p1.rotation.set(-0.25, -0.35, 0.08); p1.castShadow = true;
+      g.add(p1);
+
+      const p2 = new THREE.Mesh(new RoundedBoxGeometry(0.96, 0.86, 0.32, 5, 0.14), olivePillowMat);
+      p2.position.set(1.25, 1.82, -0.42); p2.rotation.set(-0.22, -0.18, -0.06); p2.castShadow = true;
+      g.add(p2);
+
+      const p3 = new THREE.Mesh(new RoundedBoxGeometry(1.04, 0.90, 0.34, 5, 0.14), darkPillowMat);
+      p3.position.set(-2.05, 1.85, -0.45); p3.rotation.set(-0.24, 0.32, -0.05); p3.castShadow = true;
+      g.add(p3);
+
+      return g;
+    }
+
+    function buildMicBoomArm(x, y, z, yawRad) {
+      const g = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.18, 10), matteMetalMat);
+      post.position.y = 0.09; g.add(post);
+
+      const arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.045, 0.78), matteMetalMat);
+      arm1.position.set(0, 0.22, 0.35); arm1.rotation.x = -0.25; g.add(arm1);
+
+      const arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.04, 0.65), matteMetalMat);
+      arm2.position.set(0, 0.56, 0.86); arm2.rotation.x = -0.78; g.add(arm2);
+
+      const shock = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.014, 8, 18), matteMetalMat);
+      shock.position.set(0, 0.82, 1.08); shock.rotation.x = Math.PI / 2 + 0.35; g.add(shock);
+
+      const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.42, 14), matteMetalMat);
+      mic.position.set(0, 0.86, 1.12); mic.rotation.x = Math.PI / 2 + 0.35; g.add(mic);
+
+      g.position.set(x, y, z);
+      g.rotation.y = yawRad;
+      return g;
+    }
+
+    // =========================================================================
+    // 4. TWO SWITCHABLE FURNITURE LAYOUTS
+    //    (A) Mockup Lounge (Exact Hero.jpg vibe: 3-Seater Sofa + 2 Cognac Chairs + Round Fluted Table)
+    //    (B) 6-Guest Roundtable (3-Seater Sofa + 3 Cognac Chairs + 84"×40" Audio-Only Fluted Boat Table)
+    // =========================================================================
+    const loungeGroup = new THREE.Group();
+    const sixGuestGroup = new THREE.Group();
+    scene.add(loungeGroup, sixGuestGroup);
+
+    // --- (A) MOCKUP LOUNGE MODE ---
+    // 2 Curved Cognac Armchairs facing Hero camera/table
+    const c1 = buildCognacArmchair();
+    c1.position.set(-1.7, 0, -2.1); c1.rotation.y = 0.38;
+    loungeGroup.add(c1);
+
+    const c2 = buildCognacArmchair();
+    c2.position.set(2.3, 0, -2.0); c2.rotation.y = -0.38;
+    loungeGroup.add(c2);
+
+    // 3-Seater Cognac Leather Sofa along Wall 4 (Right side of Hero view!)
+    const sofaLounge = buildCognacSofa();
+    sofaLounge.position.set(2.6, 0, 3.85);
+    sofaLounge.rotation.y = Math.PI;
+    loungeGroup.add(sofaLounge);
+
+    // Round Walnut-Top + Fluted Black Pedestal Table (from Hero.jpg!)
+    const loungeTableGroup = new THREE.Group();
+    loungeGroup.add(loungeTableGroup);
+
+    const roundTop = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.11, 40), tableTopMat);
+    roundTop.position.set(0.3, 1.62, -0.35);
+    roundTop.castShadow = true; roundTop.receiveShadow = true;
+    loungeTableGroup.add(roundTop);
+
+    const roundDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 1.56, 32), blackAshMat);
+    roundDrum.position.set(0.3, 0.78, -0.35);
+    roundDrum.castShadow = true;
+    loungeTableGroup.add(roundDrum);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.56, 8), blackAshMat);
+      fl.position.set(0.3 + Math.sin(a) * 0.87, 0.78, -0.35 + Math.cos(a) * 0.87);
+      loungeTableGroup.add(fl);
+    }
+
+    // Props on round table: Cinema book, small green plant, 2 matte black mugs
+    const book = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.10, 0.55), matteMetalMat);
+    book.position.set(0.35, 1.72, 0.25); book.rotation.y = 0.22;
+    loungeTableGroup.add(book);
+
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.26, 14), matteMetalMat);
+    pot.position.set(0.3, 1.80, -0.35);
+    loungeTableGroup.add(pot);
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x3A5A32, roughness: 0.75 });
+    for (let k = 0; k < 7; k++) {
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), leafMat);
+      const a = (k / 7) * Math.PI * 2;
+      leaf.scale.set(1.2, 0.55, 0.8);
+      leaf.position.set(0.3 + Math.cos(a) * 0.18, 2.02 + (k % 2) * 0.08, -0.35 + Math.sin(a) * 0.18);
+      loungeTableGroup.add(leaf);
+    }
+    [[-0.45, -0.55], [1.02, -0.42]].forEach(([mx, mz]) => {
+      const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.24, 14), matteMetalMat);
+      mug.position.set(mx, 1.79, mz);
+      loungeTableGroup.add(mug);
+    });
+
+    // 2 Boom arms mounted behind chairs / table
+    loungeTableGroup.add(buildMicBoomArm(-0.85, 1.66, -1.05, -2.5));
+    loungeTableGroup.add(buildMicBoomArm(1.45, 1.66, -1.05, 2.5));
+
+    // --- (B) 6-GUEST LOUNGE MODE (Exact Original Pic Coffee Table + 3 Cognac Armchairs + 3-Seater Cognac Sofa) ---
+    const sixTableGroup = new THREE.Group();
+    sixGuestGroup.add(sixTableGroup);
+
+    // Exact compact low round walnut-top + fluted black pedestal coffee table from original pic!
+    const sixRoundTop = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.11, 40), tableTopMat);
+    sixRoundTop.position.set(0.5, 1.62, 0.25);
+    sixRoundTop.castShadow = true; sixRoundTop.receiveShadow = true;
+    sixTableGroup.add(sixRoundTop);
+
+    const sixRoundDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 1.56, 32), blackAshMat);
+    sixRoundDrum.position.set(0.5, 0.78, 0.25);
+    sixRoundDrum.castShadow = true;
+    sixTableGroup.add(sixRoundDrum);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const fl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.56, 8), blackAshMat);
+      fl.position.set(0.5 + Math.sin(a) * 0.87, 0.78, 0.25 + Math.cos(a) * 0.87);
+      sixTableGroup.add(fl);
+    }
+
+    // Same original-pic coffee table props (cinema book, plant, matte black mugs)
+    const sixBook = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.10, 0.55), matteMetalMat);
+    sixBook.position.set(0.55, 1.72, 0.82); sixBook.rotation.y = 0.22;
+    sixTableGroup.add(sixBook);
+
+    const sixPot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.26, 14), matteMetalMat);
+    sixPot.position.set(0.5, 1.80, 0.25);
+    sixTableGroup.add(sixPot);
+    for (let k = 0; k < 7; k++) {
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), leafMat);
+      const a = (k / 7) * Math.PI * 2;
+      leaf.scale.set(1.2, 0.55, 0.8);
+      leaf.position.set(0.5 + Math.cos(a) * 0.18, 2.02 + (k % 2) * 0.08, 0.25 + Math.sin(a) * 0.18);
+      sixTableGroup.add(leaf);
+    }
+    [[-0.25, 0.05], [1.22, 0.18]].forEach(([mx, mz]) => {
+      const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.24, 14), matteMetalMat);
+      mug.position.set(mx, 1.79, mz);
+      sixTableGroup.add(mug);
+    });
+
+    // Helper for slim floor-stand podcast mic boom (clean lounge look with no big desk!)
+    function buildFloorMicStand(x, z, yawRad) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.06, 18), matteMetalMat);
+      base.position.y = 0.03; g.add(base);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 2.6, 10), matteMetalMat);
+      pole.position.y = 1.33; g.add(pole);
+      const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.35, 10), matteMetalMat);
+      boom.rotation.x = Math.PI / 2 - 0.32;
+      boom.position.set(0, 2.75, 0.45); g.add(boom);
+      const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.068, 0.40, 14), matteMetalMat);
+      mic.rotation.x = Math.PI / 2 + 0.25;
+      mic.position.set(0, 2.95, 1.05); g.add(mic);
+      g.position.set(x, 0, z);
+      g.rotation.y = yawRad;
+      return g;
+    }
+
+    // 3 Cognac armchairs on back side + 3-seater Cognac sofa on front side (= 6 guests, exact original-pic lounge vibe!)
+    const sixChairs = [];
+    [[-2.0, -2.35, 0.32], [0.5, -2.65, 0], [3.0, -2.35, -0.32]].forEach(([gx, gz, rotY], idx) => {
+      const ch = buildCognacArmchair();
+      ch.position.set(gx, 0, gz);
+      ch.rotation.y = rotY;
+      ch.userData.movableLabel = `Guest Armchair ${idx + 1}`;
+      sixGuestGroup.add(ch);
+      sixChairs.push(ch);
+      // Slim floor mic stand tucked neatly beside each armchair
+      sixGuestGroup.add(buildFloorMicStand(gx + 0.95, gz + 0.95, Math.PI + rotY - 0.35));
+    });
+
+    // 3 slim mic stands for the 3 guests on the Cognac sofa
+    [-1.4, 0.5, 2.4].forEach((sx) => {
+      sixGuestGroup.add(buildFloorMicStand(sx, 2.05, 0));
+    });
+
+    const sofaSix = buildCognacSofa();
+    sofaSix.position.set(0.5, 0, 3.25);
+    sofaSix.rotation.y = Math.PI;
+    sixGuestGroup.add(sofaSix);
+
+    sixGuestGroup.visible = false;
+
+    // =========================================================================
+    // 5. STUDIO GEAR, LIGHTING FIXTURES & DECOR
+    // =========================================================================
+    // Overhead Gridded 4300K COB Softbox (anchored to RCC slab above ceiling!)
+    const softboxGroup = new THREE.Group();
+    const sbBody = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.55, 1.8), matteMetalMat);
+    sbBody.position.set(0.5, ROOM_H - 0.52, -0.4);
+    sbBody.rotation.x = 0.22;
+    softboxGroup.add(sbBody);
+
+    const sbFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.65, 1.65),
+      new THREE.MeshBasicMaterial({ color: 0xFFF4E4 })
+    );
+    sbFace.rotation.x = Math.PI / 2 + 0.22;
+    sbFace.position.set(0.5, ROOM_H - 0.80, -0.34);
+    softboxGroup.add(sbFace);
+    scene.add(softboxGroup);
+
+    // Brass Tripod Cinema Floor Lamp (corner by Window & Sofa — exact Hero.jpg!)
+    const lampGroup = new THREE.Group();
+    [0, 2.1, 4.2].forEach((a) => {
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 4.4, 8), matteMetalMat);
+      l.position.set(Math.cos(a) * 0.45, 2.1, Math.sin(a) * 0.45);
+      l.rotation.z = Math.cos(a) * 0.20;
+      l.rotation.x = -Math.sin(a) * 0.20;
+      lampGroup.add(l);
+    });
+    const lampHead = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.55, 16), matteMetalMat);
+    lampHead.rotation.z = Math.PI / 2.2;
+    lampHead.position.set(-0.15, 4.35, 0);
+    lampGroup.add(lampHead);
+    const lampBulb = new THREE.Mesh(new THREE.CircleGeometry(0.29, 16), new THREE.MeshBasicMaterial({ color: 0xFFD082 }));
+    lampBulb.rotation.y = -Math.PI / 2;
+    lampBulb.position.set(-0.42, 4.32, 0);
+    lampGroup.add(lampBulb);
+    lampGroup.position.set(6.7, 0, 2.7);
+    scene.add(lampGroup);
+
+    // Potted Palm Plant in corner beside sofa (grouped so it can be dragged!)
+    const plantGroup = new THREE.Group();
+    const cornerPot = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.34, 0.85, 16), matteMetalMat);
+    cornerPot.position.set(0, 0.42, 0);
+    plantGroup.add(cornerPot);
+    for (let k = 0; k < 9; k++) {
+      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.7, 6), leafMat);
+      const a = (k / 9) * Math.PI * 2;
+      frond.position.set(Math.cos(a) * 0.35, 1.45, Math.sin(a) * 0.35);
+      frond.rotation.z = -Math.cos(a) * 0.55;
+      frond.rotation.x = Math.sin(a) * 0.55;
+      plantGroup.add(frond);
+    }
+    plantGroup.position.set(6.8, 0, 4.7);
+    scene.add(plantGroup);
+
+    // Cinema Camera Rig on Tripod + 7" Confidence Monitor (Cam 1 foreground left!)
+    function buildCinemaCamera(withMonitor = false) {
+      const g = new THREE.Group();
+      [0, 2.09, 4.18].forEach((a) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.022, 3.8, 8), matteMetalMat);
+        leg.position.set(Math.cos(a) * 0.52, 1.8, Math.sin(a) * 0.52);
+        leg.rotation.z = Math.cos(a) * 0.26;
+        leg.rotation.x = -Math.sin(a) * 0.26;
+        g.add(leg);
+      });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.46, 0.68), matteMetalMat);
+      body.position.set(0, 3.85, 0); body.castShadow = true;
+      g.add(body);
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.48, 18), matteMetalMat);
+      lens.rotation.x = Math.PI / 2;
+      lens.position.set(0, 3.82, -0.52);
+      g.add(lens);
+      if (withMonitor) {
+        const mon = new THREE.Mesh(
+          new THREE.BoxGeometry(0.75, 0.45, 0.06),
+          [matteMetalMat, matteMetalMat, matteMetalMat, matteMetalMat,
+           new THREE.MeshBasicMaterial({ map: makeMonitorTex() }), matteMetalMat]
+        );
+        mon.position.set(0, 2.78, 0.42);
+        mon.rotation.x = -0.35;
+        g.add(mon);
+      }
+      return g;
+    }
+
+    const camsGroup = new THREE.Group();
+    scene.add(camsGroup);
+
+    const cam1 = buildCinemaCamera(true);
+    cam1.position.set(-5.7, 0, 1.6);
+    cam1.rotation.y = -1.15;
+    camsGroup.add(cam1);
+
+    const cam2 = buildCinemaCamera(false);
+    cam2.position.set(-5.6, 0, -2.8);
+    cam2.rotation.y = -1.7;
+    camsGroup.add(cam2);
+
+    const cam3 = buildCinemaCamera(false);
+    cam3.position.set(5.4, 0, -3.5);
+    cam3.rotation.y = 0.85;
+    camsGroup.add(cam3);
+
+    // Operator Desk (Off-camera far left corner — grouped so it can be moved!)
+    const opDeskGroup = new THREE.Group();
+    const opDesk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.10, 4.2), blackAshMat);
+    opDesk.position.set(0, 2.45, 0);
+    opDeskGroup.add(opDesk);
+    [[-0.9, -1.9], [0.9, -1.9], [-0.9, 1.9], [0.9, 1.9]].forEach(([dx, dz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.45, 0.10), matteMetalMat);
+      leg.position.set(dx, 1.22, dz);
+      opDeskGroup.add(leg);
+    });
+    const opMonitor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 1.15, 1.95),
+      [new THREE.MeshBasicMaterial({ map: makeMonitorTex() }), matteMetalMat, matteMetalMat, matteMetalMat, matteMetalMat, matteMetalMat]
+    );
+    opMonitor.position.set(-0.6, 3.35, 0);
+    opDeskGroup.add(opMonitor);
+    opDeskGroup.position.set(-6.7, 0, -0.2);
+    scene.add(opDeskGroup);
+
+    // =========================================================================
+    // 6. X-RAY CORRECTED WIRING OVERLAY (Audio-Only Table + Perimeter UPS PDU)
+    // =========================================================================
+    const wiringGroup = new THREE.Group();
+    scene.add(wiringGroup);
+
+    // Green XLR floor bridge from table pedestals to Operator Desk (Audio-Only!)
+    const xlrPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.5, 1.5, 0.0),
+      new THREE.Vector3(0.5, 0.12, 0.0),
+      new THREE.Vector3(-3.0, 0.12, -0.2),
+      new THREE.Vector3(-6.4, 0.12, -0.2),
+      new THREE.Vector3(-6.4, 2.5, -0.2)
+    ]);
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(xlrPath, 48, 0.06, 8, false), xlrGreenMat));
+
+    // Red 4.0mm² AC dedicated line (DB -> Ceiling -> 2.0T AC on Wall 2, OFF UPS!)
+    const acPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-7.1, 5.0, 5.8),
+      new THREE.Vector3(-7.1, 7.8, 5.8),
+      new THREE.Vector3(7.5, 7.8, 5.8),
+      new THREE.Vector3(7.5, 7.2, -0.2)
+    ]);
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(acPath, 48, 0.055, 8, false), acRedMat));
+
+    // Blue Perimeter UPS Output line (External UPS -> Operator Desk -> Perimeter Cams, NEVER inside table!)
+    const upsPath = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-7.1, 4.6, 5.8),
+      new THREE.Vector3(-7.7, 1.2, 5.6),
+      new THREE.Vector3(-7.7, 1.2, -0.2),
+      new THREE.Vector3(-6.6, 2.4, -0.2),
+      new THREE.Vector3(-5.8, 0.3, 2.1),
+      new THREE.Vector3(-4.3, 0.3, 2.1)
+    ]);
+    wiringGroup.add(new THREE.Mesh(new THREE.TubeGeometry(upsPath, 48, 0.055, 8, false), upsBlueMat));
+
+    wiringGroup.visible = false;
+
+    // =========================================================================
+    // 7. CINEMA LIGHTING (4300K Softbox + Warm Accent + Toggleable Work Lights)
+    // =========================================================================
+    const ambLight = new THREE.AmbientLight(0xFFF3E2, 0.42);
+    scene.add(ambLight);
+
+    // Main 4300K Key Softbox Light
+    const keyLight = new THREE.SpotLight(0xFFF1DC, 38, 22, Math.PI * 0.44, 0.65, 1.2);
+    keyLight.position.set(0.5, 7.3, -0.3);
+    keyLight.target.position.set(0.5, 1.5, 0.3);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.bias = -0.001;
+    scene.add(keyLight, keyLight.target);
+
+    // Warm Window & Floor Lamp Glow
+    const winLight = new THREE.PointLight(0xFFB35C, 16, 14, 1.5);
+    winLight.position.set(6.8, 4.5, -0.2);
+    scene.add(winLight);
+
+    const lampLight = new THREE.PointLight(0xFFBE6B, 12, 10, 1.6);
+    lampLight.position.set(6.0, 4.3, 2.7);
+    scene.add(lampLight);
+
+    // Warm Hero Board Backlight Bounce
+    const boardLight = new THREE.PointLight(0xFFAE48, 9, 10, 1.5);
+    boardLight.position.set(-0.2, 4.6, -4.8);
+    scene.add(boardLight);
+
+    // Bright Work Lights (Off in Cinema Mode, On when toggled)
+    const workLight = new THREE.HemisphereLight(0xFFFFFF, 0xD8D4CE, 0.0);
+    scene.add(workLight);
+
+    // Real-World Vadodara Sunlight Beam through Wall 2 Window (X = +8)
+    const sunLight = new THREE.SpotLight(0xFFAE52, 55, 24, Math.PI * 0.32, 0.45, 1.1);
+    sunLight.position.set(9.2, 5.2, -0.2);
+    sunLight.target.position.set(-1.5, 0.8, 0.5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.bias = -0.001;
+    scene.add(sunLight, sunLight.target);
+
+    // =========================================================================
+    // 8. ROOM VISIT CAMERA STOPS & WASD FREE-WALK
+    // =========================================================================
+    const STOPS = {
+      hero: {
+        pos: [-4.6, 4.3, 4.8],
+        target: [1.3, 3.0, -1.2],
+        title: '1. Hero Mockup View',
+        desc: 'Matches your dream mockup: Cognac leather 3-seater sofa & armchairs, B&W velvet curtains, 6×4 ft backlit board, cinema camera rig & gridded 4300K softbox.'
+      },
+      entry: {
+        pos: [-5.5, 5.2, 5.1],
+        target: [1.2, 3.2, -2.5],
+        title: '2. Entry Door Walk-In POV',
+        desc: 'Standing right inside the sealed teak entry door — 3-RCBO DB is on your immediate left, Operator Desk ahead-left, and the full podcast set opens in front.'
+      },
+      sofa: {
+        pos: [2.4, 3.7, 3.5],
+        target: [-0.2, 3.6, -5.5],
+        title: '3. Sit on Cognac Sofa POV',
+        desc: 'Guest eye-level seated on the Cognac leather sofa looking across the table toward the two host armchairs and the glowing 6×4 ft movie tone hero board.'
+      },
+      host: {
+        pos: [-1.4, 3.7, -2.0],
+        target: [2.8, 3.1, 3.8],
+        title: '4. Host Armchair POV',
+        desc: 'Host eye-level looking toward the Cognac 3-seater sofa, floating walnut hero shelf ("NOW FILMING · EP. 01"), and the brass corner floor lamp.'
+      },
+      cam1: {
+        pos: [-5.1, 3.85, 1.5],
+        target: [0.6, 3.2, -2.6],
+        fov: 54,
+        title: 'Cam 1 Live Frame (16mm Wide)',
+        desc: 'Wide establishing shot from Cam 1 tripod — captures both armchairs, glowing 6×4 ft hero board, B&W curtains, and foreground coffee table.'
+      },
+      cam2: {
+        pos: [-5.0, 3.85, -2.5],
+        target: [2.2, 2.7, -1.6],
+        fov: 36,
+        title: 'Cam 2 Live Frame (30mm Host / Right Tight)',
+        desc: 'Tight 30mm APS-C portrait framing from Cam 2 tripod (clean 16:9 + 9:16 vertical Reels crop with zero shoulder cut-off).'
+      },
+      cam3: {
+        pos: [4.8, 3.85, -3.1],
+        target: [-1.4, 2.7, -1.4],
+        fov: 36,
+        title: 'Cam 3 Live Frame (30mm Guest / Left Tight)',
+        desc: 'Tight 30mm APS-C portrait framing from Cam 3 tripod aimed across the table at the left armchair & sofa guests.'
+      },
+      operator: {
+        pos: [-6.1, 4.3, -0.2],
+        target: [1.8, 2.8, 0.4],
+        title: '6. Operator Desk POV',
+        desc: 'Off-camera producer workstation controlling ATEM Mini Pro ISO & 6-mic console — while the noisy 2 kVA Online UPS stays OUTSIDE the recording room.'
+      },
+      plan: {
+        pos: [0.0, 17.5, 4.5],
+        target: [0.0, 0.5, 0.0],
+        title: '7. Top-Down 16×12 Floor Plan',
+        desc: 'Full 16 × 12 ft room footprint showing chair clearance, camera tripod throw, operator desk corner, and acoustic zones.'
+      }
+    };
+
+    let camAnim = null;
+    let autoTour = false;
+    let currentStop = 'hero';
+
+    function goToStop(key, instant = false) {
+      const s = STOPS[key];
+      if (!s) return;
+      currentStop = key;
+      // Hide ceiling & grid in Top Plan view so you can see inside cleanly!
+      ceilingGroup.visible = key !== 'plan';
+      softboxGroup.visible = key !== 'plan';
+
+      document.querySelectorAll('[data-stop]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.stop === key);
+      });
+      document.getElementById('view-note').innerHTML = `<strong>${s.title}</strong>${s.desc}`;
+
+      // Match realistic lens FOV for Cam 1/2/3 vs normal walk FOV
+      const nextFov = s.fov || 50;
+      camera.fov = nextFov;
+      camera.updateProjectionMatrix();
+      const fovRange = document.getElementById('range-fov');
+      if (fovRange) {
+        fovRange.value = String(nextFov);
+        document.getElementById('val-fov').textContent = `${nextFov}°`;
+      }
+
+      // If looking through Cam 1, Cam 2, or Cam 3, dynamically use that tripod's current moved position!
+      let targetPos = [...s.pos];
+      if (key === 'cam1') targetPos = [cam1.position.x + 0.5, cam1.position.y + 3.85, cam1.position.z - 0.1];
+      if (key === 'cam2') targetPos = [cam2.position.x + 0.6, cam2.position.y + 3.85, cam2.position.z + 0.3];
+      if (key === 'cam3') targetPos = [cam3.position.x - 0.6, cam3.position.y + 3.85, cam3.position.z + 0.4];
+
+      if (instant) {
+        camera.position.set(...targetPos);
+        controls.target.set(...s.target);
+        controls.update();
+        camAnim = null;
+        return;
+      }
+      camAnim = {
+        sp: camera.position.clone(),
+        ep: new THREE.Vector3(...targetPos),
+        st: controls.target.clone(),
+        et: new THREE.Vector3(...s.target),
+        t: 0
+      };
+    }
+
+    function setLayout() {
+      loungeGroup.visible = true;
+      sixGuestGroup.visible = false;
+    }
+
+    let heroCurtainPct = 58; // 58% frames the 6×4 ft board cleanly; 100% fully closed; 0% parked at edges!
+    let winCurtainPct = 22;  // 22% frames the sunlit window; 100% fully closed!
+    let acWinCurtainClosed = false;
+
+    function updateCurtainPositions() {
+      // Scale X from 0.08 (parked neatly at outer corners) to 1.01 (completely closed meeting at center!)
+      const hScale = 0.08 + (heroCurtainPct / 100) * 0.93;
+      curtainLeftGroup.scale.x = hScale;
+      curtainRightGroup.scale.x = hScale;
+
+      const wScale = 0.08 + (winCurtainPct / 100) * 0.93;
+      winLeftCurtainGroup.scale.z = wScale;
+      winRightCurtainGroup.scale.z = wScale;
+
+      acWinCurtainClosed = winCurtainPct >= 95;
+
+      const hLabel = document.getElementById('val-hero-curtain');
+      if (hLabel) {
+        hLabel.textContent = heroCurtainPct <= 10 ? `${heroCurtainPct}% (Open)` : heroCurtainPct >= 95 ? `${heroCurtainPct}% (Closed)` : `${heroCurtainPct}%`;
+      }
+      const wLabel = document.getElementById('val-win-curtain');
+      if (wLabel) {
+        wLabel.textContent = winCurtainPct <= 25 ? `${winCurtainPct}% (Open)` : winCurtainPct >= 95 ? `${winCurtainPct}% (Closed)` : `${winCurtainPct}%`;
+      }
+      const hSlider = document.getElementById('range-hero-curtain');
+      if (hSlider) hSlider.value = String(heroCurtainPct);
+      const wSlider = document.getElementById('range-win-curtain');
+      if (wSlider) wSlider.value = String(winCurtainPct);
+
+      const togBtn = document.getElementById('tog-win-curtain');
+      if (togBtn) togBtn.classList.toggle('active', winCurtainPct >= 80);
+
+      if (typeof updateSunlight === 'function') updateSunlight();
+    }
+
+    function setCurtain(mode) {
+      document.querySelectorAll('[data-curtain]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.curtain === mode);
+      });
+      const isFullWhite = mode === 'white';
+      const isFullBlack = mode === 'black';
+      const isBlackBoard = mode === 'blackBoard';
+
+      curtainMeshesLeft.forEach((m) => { m.material = isFullWhite ? velvetWhiteMat : velvetBlackMat; });
+      curtainMeshesRight.forEach((m) => { m.material = (isFullBlack || isBlackBoard) ? velvetBlackMat : velvetWhiteMat; });
+
+      const winMat = isFullWhite ? velvetWhiteMat : velvetBlackMat;
+      winSideDrapes.forEach((m) => { m.material = winMat; });
+      winCenterDrapes.forEach((m) => { m.material = winMat; });
+
+      // Smoothly set open/closed percentages for each preset (user can still drag sliders to ANY %!)
+      if (isFullBlack || isFullWhite) {
+        heroCurtainPct = 100;
+        winCurtainPct = 100;
+      } else {
+        heroCurtainPct = 58;
+        winCurtainPct = 22;
+      }
+      updateCurtainPositions();
+    }
+
+    document.getElementById('range-hero-curtain').addEventListener('input', (e) => {
+      heroCurtainPct = parseInt(e.target.value, 10);
+      updateCurtainPositions();
+    });
+    document.getElementById('range-win-curtain').addEventListener('input', (e) => {
+      winCurtainPct = parseInt(e.target.value, 10);
+      updateCurtainPositions();
+    });
+
+    let cinemaMode = true;
+    function setLighting(isCinema) {
+      cinemaMode = isCinema;
+      const btn = document.getElementById('btn-cinema-light');
+      btn.textContent = isCinema ? '4300K Cinema' : 'Bright Work Lights';
+      btn.classList.toggle('active', isCinema);
+      workLight.intensity = isCinema ? 0.0 : 1.75;
+      ambLight.intensity = isCinema ? 0.42 : 1.05;
+      renderer.toneMappingExposure = isCinema ? 1.12 : 1.25;
+    }
+
+    function setXray(on) {
+      wiringGroup.visible = on;
+      document.getElementById('btn-xray').classList.toggle('active-xlr', on);
+      if (on) {
+        setLighting(false);
+      }
+    }
+
+    // Bind UI
+    document.querySelectorAll('[data-stop]').forEach((b) => {
+      b.addEventListener('click', () => { autoTour = false; document.getElementById('btn-tour').classList.remove('active'); goToStop(b.dataset.stop); });
+    });
+    document.querySelectorAll('[data-curtain]').forEach((b) => {
+      b.addEventListener('click', () => setCurtain(b.dataset.curtain));
+    });
+    document.getElementById('btn-cinema-light').addEventListener('click', () => setLighting(!cinemaMode));
+    document.getElementById('btn-xray').addEventListener('click', () => setXray(!wiringGroup.visible));
+    document.getElementById('btn-tour').addEventListener('click', (e) => {
+      autoTour = !autoTour;
+      e.currentTarget.classList.toggle('active', autoTour);
+    });
+
+    // --- LIVE CUSTOMIZE DRAWER HANDLERS ---
+    const drawer = document.getElementById('custom-drawer');
+    document.getElementById('btn-customize').addEventListener('click', () => {
+      drawer.classList.toggle('open');
+    });
+    document.getElementById('btn-close-drawer').addEventListener('click', () => {
+      drawer.classList.remove('open');
+    });
+
+    function setSofaMaterial(key) {
+      const s = SOFA_TEXTURES[key];
+      if (!s) return;
+      cognacLeatherMat.map = s.tex;
+      cognacLeatherMat.roughness = s.rough;
+      cognacLeatherMat.clearcoat = s.clearcoat;
+      cognacLeatherMat.needsUpdate = true;
+      document.querySelectorAll('[data-sofa]').forEach((b) => b.classList.toggle('active', b.dataset.sofa === key));
+    }
+    document.querySelectorAll('[data-sofa]').forEach((b) => b.addEventListener('click', () => setSofaMaterial(b.dataset.sofa)));
+
+    function setTableFinish(key) {
+      const t = TABLE_TEXTURES[key];
+      if (!t) return;
+      tableTopMat.map = t;
+      tableTopMat.needsUpdate = true;
+      document.querySelectorAll('[data-table]').forEach((b) => b.classList.toggle('active', b.dataset.table === key));
+    }
+    document.querySelectorAll('[data-table]').forEach((b) => b.addEventListener('click', () => setTableFinish(b.dataset.table)));
+
+    function updateBoardText() {
+      const b = document.getElementById('input-brand').value;
+      const t = document.getElementById('input-tagline').value;
+      heroBoardFaceMat.map = makeHeroBoardTex(b, t);
+      heroBoardFaceMat.needsUpdate = true;
+    }
+    document.getElementById('input-brand').addEventListener('input', updateBoardText);
+    document.getElementById('input-tagline').addEventListener('input', updateBoardText);
+
+    document.getElementById('range-sofa-z').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      sofaLounge.position.z = 3.85 + v;
+      sofaSix.position.z = 3.25 + v;
+      document.getElementById('val-sofa-z').textContent = (v >= 0 ? '+' : '') + v.toFixed(1) + ' ft';
+    });
+    document.getElementById('range-table-x').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      loungeTableGroup.position.x = v;
+      sixTableGroup.position.x = v;
+      document.getElementById('val-table-x').textContent = (v >= 0 ? '+' : '') + v.toFixed(1) + ' ft';
+    });
+    document.getElementById('range-fov').addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      camera.fov = v;
+      camera.updateProjectionMatrix();
+      document.getElementById('val-fov').textContent = `${v}°`;
+    });
+
+    // --- REAL SUNLIGHT TIME-OF-DAY & BLACKOUT BLIND SIMULATOR ---
+    let currentHour = 17.5;
+    let blindPct = 0;
+    let winGlowOn = true;
+
+    function formatHour(h) {
+      const hrs = Math.floor(h);
+      const mins = Math.round((h - hrs) * 60);
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      const h12 = hrs % 12 === 0 ? 12 : hrs % 12;
+      const mStr = mins < 10 ? '0' + mins : String(mins);
+      let label = 'Daylight';
+      if (h < 7.5) label = 'Early Sunrise';
+      else if (h < 10.5) label = 'Morning Sun';
+      else if (h < 15.5) label = 'Midday Vadodara';
+      else if (h < 18.5) label = 'Golden Hour';
+      else if (h < 19.5) label = 'Dusk';
+      else label = 'Night Shoot';
+      return `${h12}:${mStr} ${ampm} · ${label}`;
+    }
+
+    function updateSunlight() {
+      const curtainOpen = Math.max(0, 1 - Math.max(0, (winCurtainPct - 20) / 80));
+      const blindOpen = 1 - blindPct / 100;
+      const openFactor = curtainOpen * blindOpen;
+      document.getElementById('val-time').textContent = formatHour(currentHour);
+      document.getElementById('val-blind').textContent = blindPct === 0 ? '0% Open' : blindPct === 100 ? '100% Blackout' : `${blindPct}% Closed`;
+
+      // Animate blackout blind rolling down from top of window (y = 6.32 down to 2.68)
+      const hScale = Math.max(0.001, blindPct / 100);
+      blindMesh.scale.y = hScale;
+      blindMesh.position.y = 6.32 - (3.65 * hScale) / 2;
+
+      // Daylight curve (6:00 AM -> 7:00 PM)
+      const isDay = currentHour >= 6.0 && currentHour <= 19.25;
+      if (!isDay || !winGlowOn) {
+        sunLight.intensity = 0;
+        winLight.intensity = 0;
+        winGlowMat.color.setHex(0x141720);
+        winGlowMat.emissive.setHex(0x0D1322);
+        winGlowMat.emissiveIntensity = 0.25;
+        return;
+      }
+
+      // Sun elevation & color temperature across the day
+      const dayProgress = (currentHour - 6.0) / 13.0; // 0 (6AM) -> 0.5 (12:30PM) -> 1 (7PM)
+      const elev = Math.sin(dayProgress * Math.PI); // 0 at sunrise/sunset, 1 at noon
+
+      // Color shifts from warm orange-gold at sunrise/golden hour to crisp daylight white at noon
+      const lowColor = new THREE.Color(0xFF9C42);
+      const noonColor = new THREE.Color(0xFFF6E8);
+      const sunCol = lowColor.clone().lerp(noonColor, Math.pow(elev, 0.7));
+
+      sunLight.color.copy(sunCol);
+      winLight.color.copy(sunCol);
+      winGlowMat.color.copy(sunCol);
+      winGlowMat.emissive.copy(sunCol);
+
+      // Sun beam height & reach inside room (low sun reaches deep across room; noon sun hits closer to window)
+      const sunY = 4.2 + elev * 3.8;
+      const targetX = -3.8 + elev * 7.2; // deep reach (-3.8) at morning/evening, closer (+3.4) at noon
+      const targetZ = (dayProgress - 0.5) * 4.5; // sweeps from left to right across the day
+      sunLight.position.set(9.4, sunY, -0.2);
+      sunLight.target.position.set(targetX, 0.6, targetZ);
+
+      const baseSunIntensity = (28 + elev * 42) * openFactor;
+      sunLight.intensity = baseSunIntensity;
+      winLight.intensity = (10 + elev * 14) * openFactor;
+      winGlowMat.emissiveIntensity = 0.45 + elev * 0.45;
+    }
+
+    document.getElementById('range-time').addEventListener('input', (e) => {
+      currentHour = parseFloat(e.target.value);
+      document.querySelectorAll('[data-time]').forEach((b) => b.classList.remove('active'));
+      updateCurtainPositions();
+    updateSunlight();
+    });
+    document.querySelectorAll('[data-time]').forEach((b) => {
+      b.addEventListener('click', () => {
+        currentHour = parseFloat(b.dataset.time);
+        document.getElementById('range-time').value = String(currentHour);
+        document.querySelectorAll('[data-time]').forEach((x) => x.classList.toggle('active', x === b));
+        updateCurtainPositions();
+    updateSunlight();
+      });
+    });
+    document.getElementById('range-blind').addEventListener('input', (e) => {
+      blindPct = parseInt(e.target.value, 10);
+      updateCurtainPositions();
+    updateSunlight();
+    });
+    document.getElementById('range-key-dim').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      keyLight.intensity = 38 * (pct / 100);
+      sbFace.visible = pct > 0;
+      document.getElementById('val-key-dim').textContent = `${pct}%`;
+    });
+    document.getElementById('range-lamp-dim').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10);
+      lampLight.intensity = 12 * (pct / 100);
+      lampBulb.visible = pct > 0;
+      document.getElementById('val-lamp-dim').textContent = `${pct}%`;
+    });
+    updateCurtainPositions();
+    updateSunlight();
+
+    document.getElementById('tog-window').addEventListener('click', (e) => {
+      winGlowOn = !winGlowOn;
+      e.currentTarget.classList.toggle('active', winGlowOn);
+      updateCurtainPositions();
+    updateSunlight();
+    });
+    document.getElementById('tog-win-curtain').addEventListener('click', () => {
+      winCurtainPct = winCurtainPct >= 80 ? 22 : 100;
+      updateCurtainPositions();
+    });
+    document.getElementById('tog-shelf').addEventListener('click', (e) => {
+      shelfGroup.visible = !shelfGroup.visible;
+      e.currentTarget.classList.toggle('active', shelfGroup.visible);
+    });
+    document.getElementById('tog-lamp').addEventListener('click', (e) => {
+      lampGroup.visible = !lampGroup.visible;
+      lampLight.intensity = lampGroup.visible ? 12 : 0;
+      e.currentTarget.classList.toggle('active', lampGroup.visible);
+    });
+    document.getElementById('tog-cams').addEventListener('click', (e) => {
+      camsGroup.visible = !camsGroup.visible;
+      e.currentTarget.classList.toggle('active', camsGroup.visible);
+    });
+    document.getElementById('tog-slats').addEventListener('click', (e) => {
+      slatsGroup.visible = !slatsGroup.visible;
+      e.currentTarget.classList.toggle('active', slatsGroup.visible);
+    });
+    document.getElementById('tog-halo').addEventListener('click', (e) => {
+      boardHalo.visible = !boardHalo.visible;
+      boardLight.intensity = boardHalo.visible ? 9 : 0;
+      e.currentTarget.classList.toggle('active', boardHalo.visible);
+    });
+
+    document.getElementById('btn-snapshot').addEventListener('click', () => {
+      renderer.render(scene, camera);
+      const a = document.createElement('a');
+      a.download = 'movie-tone-custom-room.png';
+      a.href = renderer.domElement.toDataURL('image/png');
+      a.click();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      setSofaMaterial('cognac');
+      setTableFinish('walnut');
+      setCurtain('split');
+      setLayout('lounge');
+      setLighting(true);
+      setXray(false);
+      document.getElementById('input-brand').value = 'movie tone';
+      document.getElementById('input-tagline').value = 'REAL PEOPLE  ·  REAL STORIES';
+      updateBoardText();
+      document.getElementById('range-sofa-z').value = '0';
+      document.getElementById('range-table-x').value = '0';
+      document.getElementById('range-fov').value = '50';
+      sofaLounge.position.z = 3.85; sofaSix.position.z = 3.25;
+      loungeTableGroup.position.x = 0; sixTableGroup.position.x = 0;
+      camera.fov = 50; camera.updateProjectionMatrix();
+      goToStop('hero');
+    });
+
+    // =========================================================================
+    // 9. INTERACTIVE DRAG-TO-MOVE, RAISE/LOWER & ROTATE EVERYTHING SYSTEM
+    // =========================================================================
+    const MOVABLES = [
+      { id: 'cam1',     obj: cam1,             name: 'Cam 1 (Wide + 7" Monitor)', radius: 0.9, mode: 'floor' },
+      { id: 'cam2',     obj: cam2,             name: 'Cam 2 (Host Tight Tripod)', radius: 0.9, mode: 'floor' },
+      { id: 'cam3',     obj: cam3,             name: 'Cam 3 (Guest Tight Tripod)',radius: 0.9, mode: 'floor' },
+      { id: 'sofa',     obj: sofaLounge,       name: 'Cognac 3-Seater Sofa',      radius: 2.2, mode: 'floor' },
+      { id: 'chair1',   obj: c1,               name: 'Left Cognac Armchair',      radius: 1.2, mode: 'floor' },
+      { id: 'chair2',   obj: c2,               name: 'Right Cognac Armchair',     radius: 1.2, mode: 'floor' },
+      { id: 'table',    obj: loungeTableGroup, name: 'Round Fluted Coffee Table', radius: 1.5, mode: 'floor' },
+      { id: 'rug',      obj: rug,              name: 'Acoustic Studio Rug',       radius: 3.0, mode: 'floor' },
+      { id: 'lamp',     obj: lampGroup,        name: 'Brass Tripod Floor Lamp',   radius: 0.8, mode: 'floor' },
+      { id: 'plant',    obj: plantGroup,       name: 'Corner Palm Plant',         radius: 0.8, mode: 'floor' },
+      { id: 'opdesk',   obj: opDeskGroup,      name: 'Operator Desk & Monitor',   radius: 1.5, mode: 'floor' },
+      { id: 'softbox',  obj: softboxGroup,     name: 'Overhead 4300K Softbox',    radius: 1.5, mode: 'ceiling' },
+      { id: 'board',    obj: heroBoardGroup,   name: '6×4 ft Hero Board',         radius: 2.2, mode: 'wallZ' },
+      { id: 'shelf',    obj: shelfGroup,       name: 'Floating Walnut Shelf',     radius: 1.8, mode: 'wallZ' },
+      { id: 'ac',       obj: acGroup,          name: '2.0T Inverter AC Unit',     radius: 1.4, mode: 'wallX' },
+      { id: 'poster1',  obj: posterGroups[0],  name: 'Vintage Poster 1',          radius: 1.0, mode: 'wallX' },
+      { id: 'poster2',  obj: posterGroups[1],  name: 'Vintage Poster 2',          radius: 1.0, mode: 'wallX' }
+    ];
+
+    // Tag all child meshes with their movable root entry
+    MOVABLES.forEach((entry) => {
+      entry.obj.traverse((child) => {
+        if (child.isMesh) child.userData.movableEntry = entry;
+      });
+    });
+
+    // Populate item selector dropdown
+    const moveSelect = document.getElementById('move-select');
+    MOVABLES.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.name;
+      moveSelect.appendChild(opt);
+    });
+
+    // Selection glow ring on floor
+    const selRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.15, 1.35, 36),
+      new THREE.MeshBasicMaterial({ color: 0xF59E0B, side: THREE.DoubleSide })
+    );
+    selRing.rotation.x = -Math.PI / 2;
+    selRing.position.y = 0.06;
+    selRing.visible = false;
+    scene.add(selRing);
+
+    let moveMode = false;
+    let selectedEntry = MOVABLES[0];
+    let isDraggingObj = false;
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const dragOffset = new THREE.Vector3();
+    const hitPoint = new THREE.Vector3();
+
+    const moveBar = document.getElementById('move-bar');
+    const moveLabel = document.getElementById('move-label');
+
+    function selectMovable(entry) {
+      selectedEntry = entry;
+      moveSelect.value = entry.id;
+      moveLabel.textContent = `Moving: ${entry.name}`;
+      updateSelRing();
+    }
+
+    function setMoveMode(on) {
+      moveMode = on;
+      document.getElementById('btn-move-mode').classList.toggle('active-xlr', on);
+      moveBar.classList.toggle('open', on);
+      renderer.domElement.style.cursor = on ? 'grab' : 'default';
+      if (!on) {
+        selRing.visible = false;
+        isDraggingObj = false;
+        controls.enabled = true;
+      } else {
+        selectMovable(selectedEntry || MOVABLES[0]);
+      }
+    }
+
+    function updateSelRing() {
+      if (!selectedEntry || !moveMode) { selRing.visible = false; return; }
+      const box = new THREE.Box3().setFromObject(selectedEntry.obj);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      selRing.position.set(center.x, 0.06, center.z);
+      selRing.scale.setScalar(selectedEntry.radius / 1.2);
+      selRing.visible = true;
+    }
+
+    moveSelect.addEventListener('change', (e) => {
+      const found = MOVABLES.find((m) => m.id === e.target.value);
+      if (found) selectMovable(found);
+    });
+
+    document.getElementById('btn-move-mode').addEventListener('click', () => setMoveMode(!moveMode));
+    document.getElementById('btn-move-done').addEventListener('click', () => setMoveMode(false));
+
+    document.getElementById('btn-rot-left').addEventListener('click', () => {
+      if (!selectedEntry) return;
+      selectedEntry.obj.rotation.y += Math.PI / 12;
+      updateSelRing();
+    });
+    document.getElementById('btn-rot-right').addEventListener('click', () => {
+      if (!selectedEntry) return;
+      selectedEntry.obj.rotation.y -= Math.PI / 12;
+      updateSelRing();
+    });
+    document.getElementById('btn-elev-up').addEventListener('click', () => {
+      if (!selectedEntry) return;
+      selectedEntry.obj.position.y = Math.min(ROOM_H - 0.3, selectedEntry.obj.position.y + 0.3);
+      updateSelRing();
+    });
+    document.getElementById('btn-elev-down').addEventListener('click', () => {
+      if (!selectedEntry) return;
+      selectedEntry.obj.position.y = Math.max(0, selectedEntry.obj.position.y - 0.3);
+      updateSelRing();
+    });
+
+    function getPointerNDC(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function isObjectVisibleInHierarchy(o) {
+      let cur = o;
+      while (cur) {
+        if (!cur.visible) return false;
+        cur = cur.parent;
+      }
+      return true;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (!moveMode) return;
+      getPointerNDC(e);
+      raycaster.setFromCamera(pointer, camera);
+      const activeMeshes = [];
+      MOVABLES.forEach((m) => {
+        if (isObjectVisibleInHierarchy(m.obj)) {
+          m.obj.traverse((c) => { if (c.isMesh) activeMeshes.push(c); });
+        }
+      });
+      const hits = raycaster.intersectObjects(activeMeshes, false);
+      if (hits.length > 0) {
+        const entry = hits[0].object.userData.movableEntry;
+        if (entry) {
+          selectMovable(entry);
+          // Choose horizontal plane at object's Y height so floor, wall, & ceiling items all drag smoothly!
+          const planeY = entry.mode === 'ceiling' ? ROOM_H - 0.6 : entry.obj.position.y;
+          dragPlane.set(new THREE.Vector3(0, 1, 0), -planeY);
+          if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+            dragOffset.copy(entry.obj.position).sub(hitPoint);
+          }
+          isDraggingObj = true;
+          controls.enabled = false;
+          renderer.domElement.style.cursor = 'grabbing';
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!moveMode || !isDraggingObj || !selectedEntry) return;
+      getPointerNDC(e);
+      raycaster.setFromCamera(pointer, camera);
+      if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+        const nx = THREE.MathUtils.clamp(hitPoint.x + dragOffset.x, -7.4, 7.4);
+        const nz = THREE.MathUtils.clamp(hitPoint.z + dragOffset.z, -5.4, 5.4);
+        if (selectedEntry.mode === 'wallZ') {
+          selectedEntry.obj.position.x = nx;
+        } else if (selectedEntry.mode === 'wallX') {
+          selectedEntry.obj.position.z = nz;
+        } else {
+          selectedEntry.obj.position.x = nx;
+          selectedEntry.obj.position.z = nz;
+        }
+        if (selectedEntry.obj === lampGroup) lampLight.position.set(nx - 0.7, 4.3, nz);
+        if (selectedEntry.obj === softboxGroup) {
+          keyLight.position.set(nx, 7.3, nz);
+          keyLight.target.position.set(nx, 1.5, nz + 0.4);
+        }
+        updateSelRing();
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (isDraggingObj) {
+        isDraggingObj = false;
+        controls.enabled = true;
+        renderer.domElement.style.cursor = moveMode ? 'grab' : 'default';
+      }
+    });
+
+    // --- LIVE ADD / DELETE ITEMS (+ Armchair, + Camera, + Plant, Delete Selected) ---
+    let extraCount = 0;
+    function registerDynamicMovable(obj, name, radius) {
+      extraCount++;
+      const entry = { id: `dyn_${extraCount}`, obj, name: `${name} #${extraCount}`, radius, mode: 'floor', removable: true };
+      obj.traverse((c) => { if (c.isMesh) c.userData.movableEntry = entry; });
+      MOVABLES.push(entry);
+      const opt = document.createElement('option');
+      opt.value = entry.id; opt.textContent = entry.name;
+      moveSelect.appendChild(opt);
+      scene.add(obj);
+      setMoveMode(true);
+      selectMovable(entry);
+    }
+
+    document.getElementById('btn-add-chair').addEventListener('click', () => {
+      const ch = buildCognacArmchair();
+      ch.position.set(0.5, 0, -2.2);
+      registerDynamicMovable(ch, 'Cognac Armchair', 1.2);
+    });
+    document.getElementById('btn-add-cam').addEventListener('click', () => {
+      const cm = buildCinemaCamera(false);
+      cm.position.set(-2.5, 0, 2.5);
+      registerDynamicMovable(cm, 'Extra Cinema Cam', 0.9);
+    });
+    document.getElementById('btn-add-plant').addEventListener('click', () => {
+      const pl = plantGroup.clone();
+      pl.position.set(5.5, 0, -4.2);
+      registerDynamicMovable(pl, 'Indoor Palm Plant', 0.8);
+    });
+    document.getElementById('btn-del-sel').addEventListener('click', () => {
+      if (!selectedEntry) return;
+      selectedEntry.obj.visible = false;
+      selRing.visible = false;
+      moveLabel.textContent = `Hidden: ${selectedEntry.name} (Reset to restore)`;
+    });
+
+    // Q/E Rotate Selected Item when in Move Mode, Delete hides selected
+    window.addEventListener('keydown', (e) => {
+      if (moveMode && selectedEntry) {
+        if (e.code === 'KeyQ') { selectedEntry.obj.rotation.y += Math.PI / 18; updateSelRing(); }
+        if (e.code === 'KeyE') { selectedEntry.obj.rotation.y -= Math.PI / 18; updateSelRing(); }
+        if (e.code === 'Delete' || e.code === 'Backspace') {
+          if (document.activeElement.tagName !== 'INPUT') {
+            selectedEntry.obj.visible = false;
+            selRing.visible = false;
+          }
+        }
+      }
+    });
+
+    // WASD / Arrow Keys Walk Controls
+    const keys = {};
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // URL Hash Support for Instant State Loading
+    function applyHash() {
+      const h = (window.location.hash || '').toLowerCase();
+      if (h.includes('customize')) drawer.classList.add('open');
+      if (h.includes('6guest')) setLayout('6guest');
+      if (h.includes('lounge')) setLayout('lounge');
+      if (h.includes('white')) setCurtain('white');
+      if (h.includes('black')) setCurtain('black');
+      if (h.includes('xray')) setXray(true);
+      if (h.includes('entry')) goToStop('entry', true);
+      else if (h.includes('sofa')) goToStop('sofa', true);
+      else if (h.includes('host')) goToStop('host', true);
+      else if (h.includes('cam1')) goToStop('cam1', true);
+      else if (h.includes('operator')) goToStop('operator', true);
+      else if (h.includes('plan')) goToStop('plan', true);
+      else goToStop('hero', true);
+    }
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    const clock = new THREE.Clock();
+    const fwd = new THREE.Vector3();
+    const right = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + dt / 0.75);
+        const e = camAnim.t * camAnim.t * (3 - 2 * camAnim.t);
+        camera.position.lerpVectors(camAnim.sp, camAnim.ep, e);
+        controls.target.lerpVectors(camAnim.st, camAnim.et, e);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+
+      // WASD Free Walk (clamped safely inside room walls!)
+      const moveSpeed = 4.2 * dt;
+      let moved = false;
+      camera.getWorldDirection(fwd);
+      fwd.y = 0; fwd.normalize();
+      right.crossVectors(fwd, camera.up).normalize();
+      const delta = new THREE.Vector3();
+      if (keys['KeyW'] || keys['ArrowUp'])    { delta.addScaledVector(fwd, moveSpeed); moved = true; }
+      if (keys['KeyS'] || keys['ArrowDown'])  { delta.addScaledVector(fwd, -moveSpeed); moved = true; }
+      if (keys['KeyD'] || keys['ArrowRight']) { delta.addScaledVector(right, moveSpeed); moved = true; }
+      if (keys['KeyA'] || keys['ArrowLeft'])  { delta.addScaledVector(right, -moveSpeed); moved = true; }
+      if (keys['KeyE']) { delta.y += moveSpeed * 0.7; moved = true; }
+      if (keys['KeyQ']) { delta.y -= moveSpeed * 0.7; moved = true; }
+      if (moved) {
+        camera.position.add(delta);
+        controls.target.add(delta);
+        if (currentStop !== 'plan') {
+          camera.position.x = THREE.MathUtils.clamp(camera.position.x, -7.4, 7.4);
+          camera.position.z = THREE.MathUtils.clamp(camera.position.z, -5.4, 5.5);
+          camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.2, 7.5);
+        }
+      }
+
+      if (autoTour && !camAnim) {
+        const t = clock.elapsedTime * 0.28;
+        camera.position.x = Math.cos(t) * 5.6 - 0.6;
+        camera.position.z = Math.sin(t) * 3.8 + 0.8;
+        camera.position.y = 4.0 + Math.sin(t * 2) * 0.25;
+        controls.target.set(0.6, 2.8, -0.8);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
